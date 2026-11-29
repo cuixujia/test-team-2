@@ -219,6 +219,53 @@ class TestEndToEnd(Env):
         self.assertEqual(payload["summary"]["tc_rows"], 6)
         self.assertEqual(payload["failures"], [])
 
+    def test_remark_string_with_separator_ok(self):
+        tp_rows = read_rows(self.tp_path)
+        for row in tp_rows:
+            row[-1] = A1 + " ;; " + A2
+        make_table(self.tp_path, "F01-TP", TP_HEADERS, tp_rows)
+        tc_rows = read_rows(self.tc_path)
+        for row in tc_rows:
+            row[13] = A1 + " ;; " + A3
+        make_table(self.tc_path, "F01-TC", TC_HEADERS, tc_rows)
+        code, payload = self.verify_tp_tc()
+        self.assertEqual(code, 0)
+        self.assertTrue(payload["ok"])
+
+    def test_remark_array_item_with_separator_fails(self):
+        rows = read_rows(self.tp_path)
+        rows[0][-1] = [A1 + " ;; " + A2]
+        make_table(self.tp_path, "F01-TP", TP_HEADERS, rows)
+        code, payload = self.verify_tp_tc()
+        self.assertEqual(code, 1)
+        failures = [f for f in payload["failures"] if f["field"] == "备注"]
+        self.assertTrue(any("备注[0]" in f["reason"] and "每个元素只能放一个锚点" in f["reason"] for f in failures))
+
+    def test_remark_invalid_type_fails(self):
+        rows = read_rows(self.tc_path)
+        rows[0][13] = 123
+        make_table(self.tc_path, "F01-TC", TC_HEADERS, rows)
+        code, payload = self.verify_tp_tc()
+        self.assertEqual(code, 1)
+        failures = [f for f in payload["failures"] if f["field"] == "备注"]
+        self.assertTrue(any("字符串或数组" in f["reason"] for f in failures))
+
+    def test_tp_focus_requires_array_with_two_items(self):
+        rows = read_rows(self.tp_path)
+        rows[0][6] = "分支一"
+        make_table(self.tp_path, "F01-TP", TP_HEADERS, rows)
+        code, payload = self.verify_tp_tc()
+        self.assertEqual(code, 1)
+        self.assertTrue(any(f["field"] == "用例展开重点" and "必须是数组" in f["reason"] for f in payload["failures"]))
+
+    def test_tc_steps_require_numbered_array(self):
+        rows = read_rows(self.tc_path)
+        rows[0][10] = ["打开页面"]
+        make_table(self.tc_path, "F01-TC", TC_HEADERS, rows)
+        code, payload = self.verify_tp_tc()
+        self.assertEqual(code, 1)
+        self.assertTrue(any(f["field"] == "测试步骤" and "数字编号" in f["reason"] for f in payload["failures"]))
+
     def test_entry_lines_match_physical_lines(self):
         _code, payload = self.verify_tp_tc()
         self.assertEqual(payload["entry_lines"]["tp-F01.json"], {"TP-001": 5, "TP-002": 6, "TP-003": 7})
@@ -398,6 +445,29 @@ class TestIndexMode(Env):
         self.assertEqual(code, 1)
         self.assertEqual(payload["failures"][0]["record"], "resources-index")
 
+    def test_index_anchor_long_excerpt_ok(self):
+        prd_path = os.path.join(self.docs, "prd1.md")
+        with open(prd_path, encoding="utf-8") as fh:
+            existing = fh.read()
+        long_text = "甲" * 80
+        write_text(prd_path, existing + "\n" + long_text)
+        line_no = len(existing.splitlines()) + 1
+        path = self.write_index('prd1.md:%d => "%s"' % (line_no, long_text))
+        code, payload = self.run_verify("--docs", self.docs, "--index", path)
+        self.assertEqual(code, 0, payload["failures"])
+
+    def test_index_anchor_backticks_rejected(self):
+        path = self.write_index('`' + A1 + '`')
+        code, payload = self.run_verify("--docs", self.docs, "--index", path)
+        self.assertEqual(code, 1)
+        self.assertTrue(any("反引号" in f["reason"] for f in payload["failures"]))
+
+    def test_index_anchor_punctuation_is_strict(self):
+        path = self.write_index('prd1.md:4 => "系统支持新增个人客户与对公客户."')
+        code, payload = self.run_verify("--docs", self.docs, "--index", path)
+        self.assertEqual(code, 1)
+        self.assertTrue(any("未匹配到摘抄" in f["reason"] for f in payload["failures"]))
+
 
 class TestOfficeAnchors(Env):
     """Office 锚点：docx P 号与 xlsx 新语法，TP-only 模式只验锚点不涉用例守恒。"""
@@ -456,6 +526,11 @@ class TestOfficeAnchors(Env):
         code, payload = self.verify_tp_anchor('prd.docx#1. 文档元信息 => "需求创建后进入待沟通状态"')
         self.assertEqual(code, 1)
         self.assertTrue(any("格式不识别" in f["reason"] for f in payload["failures"]))
+
+    def test_docx_forbidden_quote_rejected(self):
+        code, payload = self.verify_tp_anchor('prd.docx:P3#1. 文档元信息 => "需求创建后进入待沟通\"状态"')
+        self.assertEqual(code, 1)
+        self.assertTrue(any("DOCX 摘抄不得含" in f["reason"] for f in payload["failures"]))
 
     def test_xlsx_single_cell_ok(self):
         code, payload = self.verify_tp_anchor('data.xlsx:功能清单#B2 => "需求创建"')

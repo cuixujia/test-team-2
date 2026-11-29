@@ -28,11 +28,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from lib_citation import (
     anchors_of,
-    as_list,
     broken_table_rows,
     check_anchor,
     json_table_with_lines,
     norm,
+    parse_anchor_cell,
     parse_md_tables,
     table_fragment_count,
     table_with_columns,
@@ -186,6 +186,34 @@ def check_basis_type(row, record, clar_set, has_clar, failures, summary, counter
     failures.append({"record": record, "field": "依据类型", "anchor": basis or "(空)", "reason": "依据类型非法（仅 原文依据/澄清依据(C-编号)/补充条目，单值）"})
 
 
+def check_remark_anchors(value, record, docs, failures, summary):
+    anchors, format_error = parse_anchor_cell(value)
+    if format_error:
+        failures.append({"record": record, "field": "备注", "anchor": str(value), "reason": format_error})
+        return
+    if not anchors:
+        failures.append({"record": record, "field": "备注", "anchor": "-", "reason": "备注锚点为空（每条 TP/TC 须有证明对象存在的原文锚点；补充条目同样不得虚构字段/功能）"})
+        return
+    for anchor in anchors:
+        summary["checks"] += 1
+        reason = check_anchor(anchor, docs)
+        if reason:
+            failures.append({"record": record, "field": "备注", "anchor": anchor, "reason": reason})
+
+
+def check_string_list(value, field, record, min_items, failures):
+    if not isinstance(value, list):
+        failures.append({"record": record, "field": field, "anchor": str(value), "reason": "{}必须是数组".format(field)})
+        return False
+    if len(value) < min_items:
+        failures.append({"record": record, "field": field, "anchor": str(value), "reason": "{}至少需要 {} 项".format(field, min_items)})
+        return False
+    if any(not isinstance(item, str) or not item.strip() for item in value):
+        failures.append({"record": record, "field": field, "anchor": str(value), "reason": "{}每项必须是非空字符串".format(field)})
+        return False
+    return True
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--docs", action="append", required=True, help="原文检索根目录，可重复")
@@ -257,14 +285,7 @@ def main():
                     continue
                 seen.add(tid)
                 idx[tid] = {"name": (r.get("测试点") or "").strip(), "func": (r.get("系统功能") or "").strip(), "tc_count": 0, "record": record}
-                anc = [a for a in anchors_of(r.get("备注")) if a not in ("-", "")]
-                if not anc:
-                    failures.append({"record": record, "field": "备注", "anchor": "-", "reason": "备注锚点为空（每条 TP 须有证明对象存在的原文锚点；补充条目同样不得虚构字段/功能）"})
-                for a in anc:
-                    summary["checks"] += 1
-                    reason = check_anchor(a, docs)
-                    if reason:
-                        failures.append({"record": record, "field": "备注", "anchor": a, "reason": reason})
+                check_remark_anchors(r.get("备注"), record, docs, failures, summary)
                 check_basis_type(r, record, clar_set, has_clar, failures, summary, "tp_methodology")
                 dim = (r.get("测试维度") or "").strip()
                 sub = (r.get("所属小类") or "").strip()
@@ -277,9 +298,8 @@ def main():
                 tp_type = (r.get("类型") or "").strip()
                 if tp_type not in TP_TYPES:
                     failures.append({"record": record, "field": "类型", "anchor": tp_type or "(空)", "reason": "类型非法（仅 功能级/场景级）"})
-                focus = as_list(r.get("用例展开重点"))
-                if not focus:
-                    failures.append({"record": record, "field": "用例展开重点", "anchor": "-", "reason": "用例展开重点为空（须填写可独立判定的展开分支；项数仅作展开充分性建议，见 test-point-workflow「落盘模板」）"})
+                focus = r.get("用例展开重点")
+                check_string_list(focus, "用例展开重点", record, 2, failures)
 
     if args.tc:
         # TC 关联校验依赖同功能标识的 TP 文件，缺对即用法错误
@@ -310,6 +330,11 @@ def main():
                     failures.append({"record": record, "field": "AI用例编号", "anchor": "-", "reason": "AI用例编号在本文件内重复（文件内永久唯一，不得复用）"})
                     continue
                 seen.add(tcid)
+                steps = r.get("测试步骤")
+                if check_string_list(steps, "测试步骤", record, 1, failures):
+                    bad_steps = [item for item in steps if not re.match(r"^\d+[.、]", item.strip())]
+                    if bad_steps:
+                        failures.append({"record": record, "field": "测试步骤", "anchor": str(bad_steps), "reason": "测试步骤每项须以数字编号开头，如 1.进入页面"})
                 if not (r.get("系统") or "").strip():
                     failures.append({"record": record, "field": "系统", "anchor": "(空)", "reason": "系统为空（须填需求文档中该业务功能所属系统的中文名称）"})
                 pri = (r.get("优先级") or "").strip()
@@ -344,14 +369,7 @@ def main():
                 m = (r.get("测试方法") or "").strip()
                 if m not in TC_METHODS:
                     failures.append({"record": record, "field": "测试方法", "anchor": m or "(空)", "reason": "测试方法非法（枚举：等价类+边界值/等价类/边界值/决策表/状态迁移/场景法/正交实验/错误推测，单值）"})
-                anc = [a for a in anchors_of(r.get("备注")) if a not in ("-", "")]
-                if not anc:
-                    failures.append({"record": record, "field": "备注", "anchor": "-", "reason": "备注锚点为空（每条 TC 须有证明对象存在的原文锚点；补充条目同样不得虚构字段/功能）"})
-                for a in anc:
-                    summary["checks"] += 1
-                    reason = check_anchor(a, docs)
-                    if reason:
-                        failures.append({"record": record, "field": "备注", "anchor": a, "reason": reason})
+                check_remark_anchors(r.get("备注"), record, docs, failures, summary)
                 check_basis_type(r, record, clar_set, has_clar, failures, summary, "tc_methodology")
                 if re.fullmatch(r"TP-\d+", ref):
                     dup_key = (ref, dup_field(r.get("测试数据")), dup_field(r.get("测试步骤")), dup_field(r.get("预期结果")))

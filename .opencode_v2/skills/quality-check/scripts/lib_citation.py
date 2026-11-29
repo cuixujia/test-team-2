@@ -38,7 +38,7 @@ def split_anchor(anchor):
 
 
 def core_quote(q):
-    return q.strip().rstrip(".…")
+    return (q or "").strip()
 
 
 def as_list(value):
@@ -52,6 +52,26 @@ def as_list(value):
 
 def anchors_of(cell):
     return as_list(cell)
+
+
+def parse_anchor_cell(value):
+    """解析 TP/TC 备注锚点：字符串按 `;;` 拆分；数组逐项取，每项只能有一个锚点。"""
+    if value is None:
+        return [], "锚点为空"
+    if isinstance(value, str):
+        return as_list(value), None
+    if isinstance(value, list):
+        anchors = []
+        errors = []
+        for index, item in enumerate(value):
+            if not isinstance(item, str):
+                errors.append("备注[{}] 必须是字符串".format(index))
+            elif ";;" in item:
+                errors.append("备注[{}] 包含多个锚点；数组格式每个元素只能放一个锚点".format(index))
+            elif item.strip() not in ("", "-"):
+                anchors.append(item.strip())
+        return anchors, "；".join(errors) if errors else None
+    return [], "备注必须是字符串或数组"
 
 
 def json_table_with_lines(path):
@@ -233,7 +253,10 @@ def xlsx_rows(path, sheet):
 
 
 def check_anchor(anchor, roots):
-    parsed = split_anchor(anchor)
+    a = (anchor or "").strip()
+    if a.startswith("`") and a.endswith("`"):
+        return "整行锚点不得用反引号包裹"
+    parsed = split_anchor(a)
     if parsed is None:
         return "锚点格式非法：应为 位置 => \"摘抄\""
     pos, quote = parsed
@@ -280,6 +303,10 @@ def check_anchor(anchor, roots):
             return "未找到原文文件：{}".format(dp.group("file"))
         num = int(dp.group("num"))
         section = dp.group("section")
+        if any(ch in quote for ch in ('#', '"', '|')) or " => " in quote:
+            return "DOCX 摘抄不得含 #、半角双引号、竖线或 =>"
+        if section and any(ch in section for ch in ('#', '"', '|')):
+            return "DOCX 所在节标题不得含 #、半角双引号或竖线"
         reasons = []
         for path in cands:
             try:
