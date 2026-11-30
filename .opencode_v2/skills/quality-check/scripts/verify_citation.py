@@ -74,6 +74,18 @@ TP_DIMENSIONS = {
     "可靠性与稳定性": {"故障恢复", "健壮性"},
 }
 TP_TYPES = {"功能级", "场景级"}
+# 维度名归一：剥掉尾部括号后缀后比对，短名（界面与体验）与全名（界面与体验（UI/UX））双向兼容
+DIM_SUFFIX = re.compile(r"[（(][^（）()]*[)）]\s*$")
+
+
+def dim_canon_key(dim):
+    core = DIM_SUFFIX.sub("", (dim or "").strip()).strip()
+    if not core:
+        return None
+    for key in TP_DIMENSIONS:
+        if key == dim or DIM_SUFFIX.sub("", key).strip() == core:
+            return key
+    return None
 # 测试方法白名单（《通用测试方法论》「六、方法选型决策指南」，单值；等价类与边界值拆写单值同样合法）
 TC_METHODS = {"等价类+边界值", "等价类", "边界值", "决策表", "状态迁移", "场景法", "正交实验", "错误推测"}
 # TC 优先级与用例类型枚举（test-case-workflow【字段要求】）
@@ -276,12 +288,13 @@ def main():
                 check_basis_type(r, record, clar_set, has_clar, failures, summary, "tp_methodology")
                 dim = (r.get("测试维度") or "").strip()
                 sub = (r.get("所属小类") or "").strip()
-                if dim not in TP_DIMENSIONS:
-                    failures.append({"record": record, "field": "测试维度", "anchor": dim or "(空)", "reason": "测试维度非法（须为《测试维度定义》「一、大类与测试维度总览」维度枚举，单值）"})
+                dim_key = dim_canon_key(dim)
+                if dim_key is None:
+                    failures.append({"record": record, "field": "测试维度", "anchor": dim or "(空)", "reason": "测试维度非法（合法值：{}；括号后缀可省略，单值）".format("、".join(sorted(TP_DIMENSIONS)))})
                 elif not sub:
                     failures.append({"record": record, "field": "所属小类", "anchor": "(空)", "reason": "所属小类为空（须填写小类层，单值）"})
-                elif sub not in TP_DIMENSIONS[dim]:
-                    failures.append({"record": record, "field": "所属小类", "anchor": sub, "reason": "所属小类 {} 不属于测试维度 {} 的合法小类集".format(sub, dim)})
+                elif sub not in TP_DIMENSIONS[dim_key]:
+                    failures.append({"record": record, "field": "所属小类", "anchor": sub, "reason": "所属小类 {} 不属于测试维度 {} 的合法小类集（可选：{}）".format(sub, dim_key, "、".join(sorted(TP_DIMENSIONS[dim_key])))})
                 tp_type = (r.get("类型") or "").strip()
                 if tp_type not in TP_TYPES:
                     failures.append({"record": record, "field": "类型", "anchor": tp_type or "(空)", "reason": "类型非法（仅 功能级/场景级）"})
