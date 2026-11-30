@@ -106,7 +106,7 @@ def read_rows(path):
 
 
 def tp_row(tid, tname, sub, basis="原文依据", anchors=None):
-    return [tid, "F01 新增", tname, "功能级", "基础功能", sub, ["分支一", "分支二"], basis, anchors or [A1]]
+    return [tid, "F01 新增", tname, "功能级", "基础功能", sub, "分支一 , 分支二", basis, anchors or [A1]]
 
 
 def tc_row(tcid, tp_ref, tname, data, steps, expect, anchors=None, basis="原文依据"):
@@ -145,12 +145,12 @@ class Env(unittest.TestCase):
     def write_tc(self, rows=None):
         if rows is None:
             rows = [
-                tc_row("TC-001", "TP-001 验证界面展示", "验证布局正确", "无", ["1.打开页面"], "布局符合"),
-                tc_row("TC-002", "TP-001 验证界面展示", "验证元素齐全", "字段=全量", ["1.打开页面", "2.核对元素"], "元素齐全"),
-                tc_row("TC-003", "TP-002 验证正常新增", "验证必填新增成功", "姓名=张三", ["1.填写", "2.保存"], "保存成功"),
-                tc_row("TC-004", "TP-002 验证正常新增", "验证状态落库", "姓名=李四", ["1.填写", "2.保存", "3.查库"], "状态=待审核"),
-                tc_row("TC-005", "TP-003 验证字段约束", "验证超长拦截", "姓名=51字符", ["1.填写", "2.保存"], "拦截超长"),
-                tc_row("TC-006", "TP-003 验证字段约束", "验证特殊字符拦截", "姓名=含空格", ["1.填写", "2.保存"], "拦截非法"),
+                tc_row("TC-001", "TP-001 验证界面展示", "验证布局正确", "无", "1.打开页面", "布局符合"),
+                tc_row("TC-002", "TP-001 验证界面展示", "验证元素齐全", "字段=全量", "1.打开页面 , 2.核对元素", "元素齐全"),
+                tc_row("TC-003", "TP-002 验证正常新增", "验证必填新增成功", "姓名=张三", "1.填写 , 2.保存", "保存成功"),
+                tc_row("TC-004", "TP-002 验证正常新增", "验证状态落库", "姓名=李四", "1.填写 , 2.保存 , 3.查库", "状态=待审核"),
+                tc_row("TC-005", "TP-003 验证字段约束", "验证超长拦截", "姓名=51字符", "1.填写 , 2.保存", "拦截超长"),
+                tc_row("TC-006", "TP-003 验证字段约束", "验证特殊字符拦截", "姓名=含空格", "1.填写 , 2.保存", "拦截非法"),
             ]
         make_table(self.tc_path, "F01-TC", TC_HEADERS, rows)
 
@@ -250,21 +250,16 @@ class TestEndToEnd(Env):
         failures = [f for f in payload["failures"] if f["field"] == "备注"]
         self.assertTrue(any("字符串或数组" in f["reason"] for f in failures))
 
-    def test_tp_focus_requires_array_with_two_items(self):
-        rows = read_rows(self.tp_path)
-        rows[0][6] = "分支一"
-        make_table(self.tp_path, "F01-TP", TP_HEADERS, rows)
+    def test_focus_and_steps_not_machine_checked(self):
+        tp_rows = read_rows(self.tp_path)
+        tp_rows[0][6] = "新增成功后列表可见且状态正确"
+        make_table(self.tp_path, "F01-TP", TP_HEADERS, tp_rows)
+        tc_rows = read_rows(self.tc_path)
+        tc_rows[0][10] = "打开新增页后填写全部必填项并保存"
+        make_table(self.tc_path, "F01-TC", TC_HEADERS, tc_rows)
         code, payload = self.verify_tp_tc()
-        self.assertEqual(code, 1)
-        self.assertTrue(any(f["field"] == "用例展开重点" and "必须是数组" in f["reason"] for f in payload["failures"]))
-
-    def test_tc_steps_require_numbered_array(self):
-        rows = read_rows(self.tc_path)
-        rows[0][10] = ["打开页面"]
-        make_table(self.tc_path, "F01-TC", TC_HEADERS, rows)
-        code, payload = self.verify_tp_tc()
-        self.assertEqual(code, 1)
-        self.assertTrue(any(f["field"] == "测试步骤" and "数字编号" in f["reason"] for f in payload["failures"]))
+        self.assertEqual(code, 0)
+        self.assertTrue(payload["ok"])
 
     def test_entry_lines_match_physical_lines(self):
         _code, payload = self.verify_tp_tc()
