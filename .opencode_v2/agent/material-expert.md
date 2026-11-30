@@ -32,13 +32,13 @@ permission:
 
 | 任务类型 | 加载 skill | 产出 |
 |---|---|---|
-| `功能识别` | — | 仅回报清单，不落盘 |
+| `功能识别` | `quality-check` | 仅回报清单，不落盘 |
 | `索引构建` | `quality-check` | `scope/resources-index.md` |
 | `索引修复` | `quality-check` | `scope/resources-index.md` |
 
 ## 执行回合
 
-`功能识别`不加载 skill、不落盘、不机验：读取后回报。
+`功能识别` 加载 `quality-check` 取【office 原文读取】命令，不落盘、不机验：读取后回报。
 
 `索引构建`、`索引修复`按以下阶段执行：
 1. 加载 `quality-check`，并在同一批次内并行读取全部委派路径。
@@ -54,7 +54,7 @@ permission:
 - 同一文件的全部修改应在同一批次内完成，可并行调用多个 `edit`；禁止跨批次逐条编辑，禁止 edit 成功后立即回读。
 - 信息缺失或机验复跑一次后仍失败，即记阻塞回报结束。
 - 纯文本原文检索用 grep 工具；docx/xlsx 原文一律用【office 原文读取】标准命令：`功能识别` 用 `--all` 通读全文；`索引构建` 先 `--toc`/`--sheets` 拿结构，再用 `--range`/`--rows` 多区间一次精读多章；`--search` 定位。
-- `quality-check` 只用于机验与锚点格式。
+- `quality-check` 只用于 office 原文读取、机验与锚点格式。
 
 ## 工具边界与权限纪律
 
