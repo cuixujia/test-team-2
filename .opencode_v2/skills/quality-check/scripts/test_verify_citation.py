@@ -57,7 +57,7 @@ TP_HEADERS = ["AI测试点编号", "系统功能", "测试点", "类型", "测�
 # 需求两列 headers 恒含，机验只校验列存在不校验列值
 TC_HEADERS = ["AI用例编号", "系统", "系统功能", "测试点", "用例名称", "优先级", "用例类型", "测试方法", "前置条件", "测试数据", "测试步骤", "预期结果", "依据类型", "备注", "需求分组名称", "需求名称", "是否可入库", "是否删除"]
 
-# 原文固定三行可锚内容，行号 4/7/10
+# 原文固定四行可锚内容，行号 4/7/10/11；11 行含 =>、双引号、#，验证摘抄照抄特殊字符
 PRD_LINES = [
     "# PRD",
     "",
@@ -69,10 +69,12 @@ PRD_LINES = [
     "",
     "## 保存",
     "保存成功后状态置为待审核",
+    '配置 a => b 含 " 与 # 号',
 ]
 A1 = 'prd1.md:4 => "系统支持新增个人客户与对公客户"'
 A2 = 'prd1.md:7 => "表单字段：姓名、年龄"'
 A3 = 'prd1.md:10 => "保存成功后状态置为待审核"'
+A4 = 'prd1.md:11 => "配置 a => b 含 " 与 # 号"'
 
 CLAR_TEXT = """# 澄清记录
 
@@ -231,6 +233,14 @@ class TestEndToEnd(Env):
         code, payload = self.verify_tp_tc()
         self.assertEqual(code, 0)
         self.assertTrue(payload["ok"])
+
+    def test_remark_excerpt_special_chars_ok(self):
+        # 备注摘抄含 =>、半角双引号、#，经 JSON 读写往返后仍按第一个 => 切分并逐字匹配
+        rows = read_rows(self.tp_path)
+        rows[0][-1] = [A4]
+        make_table(self.tp_path, "F01-TP", TP_HEADERS, rows)
+        code, payload = self.run_verify("--docs", self.docs, "--tp", self.tp_path, "--clar", self.clar)
+        self.assertEqual(code, 0, payload["failures"])
 
     def test_remark_array_item_with_separator_fails(self):
         rows = read_rows(self.tp_path)
@@ -438,7 +448,7 @@ class TestIndexMode(Env):
         path = self.write_index('prd1.md:4 => "不存在"')
         code, payload = self.run_verify("--docs", self.docs, "--index", path)
         self.assertEqual(code, 1)
-        self.assertEqual(payload["failures"][0]["record"], "resources-index")
+        self.assertTrue(payload["failures"][0]["record"].startswith("resources-index L"))
 
     def test_index_anchor_long_excerpt_ok(self):
         prd_path = os.path.join(self.docs, "prd1.md")
@@ -448,6 +458,12 @@ class TestIndexMode(Env):
         write_text(prd_path, existing + "\n" + long_text)
         line_no = len(existing.splitlines()) + 1
         path = self.write_index('prd1.md:%d => "%s"' % (line_no, long_text))
+        code, payload = self.run_verify("--docs", self.docs, "--index", path)
+        self.assertEqual(code, 0, payload["failures"])
+
+    def test_index_anchor_special_chars_ok(self):
+        # 索引锚点摘抄含 =>、半角双引号、#，md 载体原样书写零转义
+        path = self.write_index(A4)
         code, payload = self.run_verify("--docs", self.docs, "--index", path)
         self.assertEqual(code, 0, payload["failures"])
 
@@ -476,6 +492,7 @@ class TestOfficeAnchors(Env):
             ("", "需求创建后进入待沟通状态"),
             ("Heading2", "2. 业务流程"),
             ("", "派发后进入处理中"),
+            ('', '状态置为"待沟通"，触发 #4 与 a => b'),
         ])
         self.xlsx_path = os.path.join(self.docs, "data.xlsx")
         make_xlsx(self.xlsx_path, [
@@ -520,12 +537,18 @@ class TestOfficeAnchors(Env):
     def test_docx_old_format_unsupported(self):
         code, payload = self.verify_tp_anchor('prd.docx#1. 文档元信息 => "需求创建后进入待沟通状态"')
         self.assertEqual(code, 1)
-        self.assertTrue(any("格式不识别" in f["reason"] for f in payload["failures"]))
+        self.assertTrue(any("位置段格式非法" in f["reason"] for f in payload["failures"]))
 
-    def test_docx_forbidden_quote_rejected(self):
-        code, payload = self.verify_tp_anchor('prd.docx:P3#1. 文档元信息 => "需求创建后进入待沟通\"状态"')
+    def test_docx_excerpt_special_chars_ok(self):
+        # 摘抄可原样含半角双引号、#、=>，位置段按第一个 => 切出不受摘抄影响
+        code, payload = self.verify_tp_anchor('prd.docx:P6#2. 业务流程 => "状态置为"待沟通"，触发 #4 与 a => b"')
+        self.assertEqual(code, 0, payload["failures"])
+
+    def test_docx_title_forbidden_chars_rejected(self):
+        # 节标题属位置段，仍禁半角双引号；含禁字即拒
+        code, payload = self.verify_tp_anchor('prd.docx:P3#标题"含禁字 => "需求创建后进入待沟通状态"')
         self.assertEqual(code, 1)
-        self.assertTrue(any("DOCX 摘抄不得含" in f["reason"] for f in payload["failures"]))
+        self.assertTrue(any("所在节标题不得含" in f["reason"] for f in payload["failures"]))
 
     def test_xlsx_single_cell_ok(self):
         code, payload = self.verify_tp_anchor('data.xlsx:功能清单#B2 => "需求创建"')

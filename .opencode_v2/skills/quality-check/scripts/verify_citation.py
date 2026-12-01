@@ -174,12 +174,12 @@ def load_index_anchors(path):
     if not text.strip():
         fatal(["resources-index 文件为空：{}".format(path)])
     anchors = []
-    for line in text.splitlines():
+    for ln, line in enumerate(text.splitlines(), 1):
         m = INDEX_ANCHOR_LINE.match(line)
         if m:
-            anchors.extend(anchors_of(m.group(1)))
+            anchors.extend((ln, a) for a in anchors_of(m.group(1)))
     if not anchors:
-        fatal(["resources-index 未解析到任何锚点（格式应为 `- 锚点：文件名:起始行-结束行 => \"摘抄\"`）"])
+        fatal(['resources-index 未解析到任何锚点：格式应为 `- 锚点：位置 => "摘抄"`，每条锚点独占一行'])
     return anchors
 
 
@@ -243,11 +243,11 @@ def main():
     if args.index:
         idx_anchors = load_index_anchors(args.index)
         summary["index_anchors"] = len(idx_anchors)
-        for a in idx_anchors:
+        for ln, a in idx_anchors:
             summary["checks"] += 1
             reason = check_anchor(a, docs)
             if reason:
-                failures.append({"record": "resources-index", "field": "锚点", "anchor": a, "reason": reason})
+                failures.append({"record": "resources-index L{}".format(ln), "field": "锚点", "anchor": a, "reason": reason})
 
     clar_set = set()
     has_clar = False
