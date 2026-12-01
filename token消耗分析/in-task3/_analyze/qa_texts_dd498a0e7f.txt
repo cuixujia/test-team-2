@@ -1,0 +1,182 @@
+##### qaTP质检R1+R2 (trace_dd498a0e7f.txt) #####
+
+>>> [01] assistant/qa_expert-test_case finish=tool-calls tok(total=15980,in=873,out=259,rsn=0,cr=14848) dur=4.9s
+  TEXT>>
+  我将开始执行 B01 批次 TP 质检任务。首先加载所需 skill 并并行读取全部委派路径。
+  TOOL[skill] status=completed
+  TOOL[skill] status=completed
+  TOOL[read] status=completed
+  TOOL[read] status=completed
+  TOOL[read] status=completed
+  TOOL[read] status=completed
+
+>>> [02] assistant/qa_expert-test_case finish=tool-calls tok(total=37952,in=22048,out=288,rsn=0,cr=15616) dur=7.7s
+  TEXT>>
+  已读取全部委派路径。现在执行机验命令，同时并行读取前端详设文件以备语义验回读。
+  TOOL[bash] status=completed
+  TOOL[read] status=completed
+
+>>> [03] assistant/qa_expert-test_case finish=tool-calls tok(total=44612,in=6829,out=151,rsn=0,cr=37632) dur=3.5s
+  TEXT>>
+  机验通过（ok=true，failures=0，warnings=0）。现在进行语义验。我需要回读 PRD docx 原文核对关键锚点。先读取 docx 标题树和关键段落。
+  TOOL[bash] status=completed
+
+>>> [04] assistant/qa_expert-test_case finish=tool-calls tok(total=46269,in=1815,out=166,rsn=0,cr=44288) dur=5.9s
+  TEXT>>
+  已核对 PRD 原文段落。现在检查 xlsx 用例设计表中 TP 锚点引用的单元格内容，以及确认 TP 文件中 FUNC-01 TP-008 的锚点摘抄是否存在断句问题。
+  TOOL[bash] status=completed
+
+>>> [05] assistant/qa_expert-test_case finish=tool-calls tok(total=50625,in=4282,out=263,rsn=0,cr=46080) dur=6.0s
+  TEXT>>
+  现在核对前端详设的关键行内容。我注意到 TP-FUNC-01 TP-003 引用了 `前端详细设计文档.md:182`，而 C-07 默认建议为「最长 500 字符、最短 1 字符」，但 TP-003 的用例展开重点写的是「风险内容最小长度 , 风险内容最大长度」，且备注引用的 xlsx#I293 说「300 字」。需要进一步核对。另外，TP-FUNC-02 TP-001 提到「导出按钮」但备注锚点中 PRD P634 原文未提及导出按钮——导出按钮来自前端详设。让我验证几个关键问题。
+  TOOL[read] status=completed
+  TOOL[read] status=completed
+
+>>> [06] assistant/qa_expert-test_case finish=tool-calls tok(total=51515,in=953,out=386,rsn=0,cr=50176) dur=6.9s
+  TEXT>>
+  现在进行全面的语义验分析。我已完成机验（通过）和原文回读。根据 TP 域判据，逐维度检查：
+  
+  **颗粒度**：TP-002 和 TP-004 都涉及枚举字段——TP-002 含"分类下拉枚举取值, 来源下拉枚举取值, 级别下拉枚举取值"，TP-004 含"分类枚举取值验证, 来源枚举取值验证, 级别枚举取值验证"——这是同一逻辑两处出现，属功能级与场景级互斥/近似重复问题。
+  
+  **命名规范**：检查测试点名称是否含结果词、处理逻辑、具体值等。
+  
+  **澄清一致**：C-07 默认建议「最长 500 字符、最短 1 字符」，但 TP-003 用例展开重点未写死具体值（只写「风险内容最小长度, 风险内容最大长度」）——符合未答复不写死规则，但 C-07 已答复接受默认建议，应可作断言。xlsx#I293 提到 300 字与 C-07 的 500 字符冲突——但 C-05 以前端详设为准，C-07 也是澄清已答。这里 TP-003 备注同时引用了前端详设 content 字段（无长度定义）和 xlsx 300 字——存在澄清取值口径未统一的问题。
+  
+  让我再确认 TP-003 备注中引用的前端详设行：
+  TOOL[read] status=completed
+
+>>> [07] assistant/qa_expert-test_case finish=tool-calls tok(total=52394,in=717,out=733,rsn=0,cr=50944) dur=11.0s
+  TEXT>>
+  现在我有了完整的语义验依据。让我系统性地分析各维度问题：
+  
+  **1. 颗粒度/功能级与场景级互斥**：TP-002 的用例展开重点含"分类下拉枚举取值, 来源下拉枚举取值, 级别下拉枚举取值"，TP-004 含"分类枚举取值验证, 来源枚举取值验证, 级别枚举取值验证"——同一枚举取值验证逻辑在两条 TP 中重复出现。TP-002 聚焦"控件类型与取值逻辑"，TP-004 聚焦"字典取值与空字典拦截"，但枚举取值验证在两条中均有展开重点，属近似重复。
+  
+  **2. 澄清一致**：
+  - C-07 默认建议「最长 500 字符、最短 1 字符」，TP-003 用例展开重点只写「风险内容最小长度, 风险内容最大长度」——C-07 已答复接受默认建议，取值可作断言，但展开重点未体现 500/1 的澄清结论。同时备注引用 xlsx#I293 "300 字"与 C-07 的 500 字符矛盾。
+  - C-10 默认建议「上限 5 个，0KB 拦截，20MB 上限，允许 doc/docx/xls/xlsx/png/gif/jpg/zip」，TP-006 用例展开重点写「附件数量上限, 附件大小限制, 附件格式约束」——C-10 已答复，取值可作断言但未在展开重点体现具体值。不过 test-point-workflow 规范说"不写死具体值、阈值"，所以这里不写死值是正确的。
+  
+  等等，让我重新审 test-point-workflow 的规则：C-07 已答复「最长 500 字符、最短 1 字符」，而 xlsx#I293 说 300 字——这是矛盾。C-07 答复接受默认建议（500 字符），但 TP-003 备注仍引用 xlsx#I293 的 300 字作为锚点，这就引入了与澄清结论矛盾的原文依据。
+  
+  **3. 命名规范**：检查 TP 名称——TP-002 "验证各字段控件类型与取值逻辑正确性"含"取值逻辑"属处理逻辑词。
+  
+  **4. 全集覆盖**：FUNC-02 列表展示的导出功能（前端详设行81-92）在前端详设中有明确定义，但 TP 中未见导出相关 TP——不过导出归 FUNC-07，FUNC-02 列表展示范围中导出是演示级入口，需检查是否属于 FUNC-02 范围。
+  
+  让我再核实 TP-FUNC-02 是否覆盖了详情页审核按钮渲染规则——TP-015 已覆盖。检查排序和分页是否完整——TP-007 排序、TP-008 分页均已覆盖。
+  
+  现在检查 TP-003 的核心问题——C-07 vs xlsx 矛盾：
+  TOOL[read] status=completed
+
+>>> [08] assistant/qa_expert-test_case finish=tool-calls tok(total=54327,in=1157,out=1714,rsn=0,cr=51456) dur=19.2s
+  TEXT>>
+  现在分析全面完成。关键发现：
+  
+  1. **TP-003 澄清一致问题**：C-07 答复「最长 500 字符、最短 1 字符」，但 TP-003 备注引用 `xlsx:用例设计#I293 => "新增风险 - 风险内容达到最大长度 300 字"`，该锚点中的"300 字"与 C-07 澄清结论 500 字符矛盾。C-07 明确以澄清建议为准，不应再引用与澄清结论矛盾的旧用例设计表数据作为依据。
+  
+  2. **TP-002 与 TP-004 近似重复**：TP-002 用例展开重点含"分类下拉枚举取值, 来源下拉枚举取值, 级别下拉枚举取值"，TP-004 含"分类枚举取值验证, 来源枚举取值验证, 级别枚举取值验证"——同一枚举取值验证在两条 TP 中重复。
+  
+  3. **TP-002 命名规范**：测试点名称"验证各字段控件类型与取值逻辑正确性"含"取值逻辑"，属处理逻辑词。
+  
+  4. **排序问题**：FUNC-01 TP 中 TP-007（异常与错误处理）在 TP-008（功能正确性正向主流程）之前——按排序规则正向应在核心逻辑之前，异常在后。
+  
+  现在写报告：
+  TOOL[write] status=completed
+
+>>> [09] assistant/qa_expert-test_case finish=stop tok(total=54795,in=1858,out=457,rsn=0,cr=52480) dur=6.2s
+  TEXT>>
+  报告已写入。回报结论：
+  
+  ---
+  
+  **TP-B01-R1 质检结论**
+  
+  - **轮次**：R1
+  - **机验**：`machine_ok = true`，`failures = 0`，`warnings = 0`
+  - **阻塞项**：0
+  - **重大问题**：3 条
+  - `Q-TP-B01-R1-01`（重大）：tp-FUNC-01.json TP-003 澄清依据与备注锚点矛盾——C-07 答复「最长 500 字符、最短 1 字符」，但备注引用 xlsx#I293「300 字」与澄清结论冲突。建议移除矛盾锚点。
+  - `Q-TP-B01-R1-02`（重大）：tp-FUNC-01.json TP-002 与 TP-004 枚举取值验证近似重复——同一枚举取值验证逻辑在两条 TP 用例展开重点中重复出现。建议 TP-002 移除三项枚举取值，统一归入 TP-004。
+  - `Q-TP-B01-R1-03`（重大）：tp-FUNC-01.json TP-002 测试点名称含处理逻辑词「取值逻辑」。建议改为「验证各字段控件类型正确性」。
+  - **一般问题**：1 条
+  - `Q-TP-B01-R1-04`（一般）：tp-FUNC-01.json TP-007（异常）排在 TP-008（正向）之前，排序不当。
+  - **收敛判定**：N（阻塞 0 / 重大 3 / 一般 1）
+  - **复检范围**：B01 批次 FUNC-01（13 条）、FUNC-02（16 条）全部 TP 条目
+  - **覆盖检查**：圈定小类每个至少 1 条 TP，FUNC-01/FUNC-02 叶子功能点均有 TP 覆盖，无范围外条目
+  - **warnings 处置**：无 warnings
+  - **三类问题计数**：阻塞 0 / 重大 3 / 一般 1
+
+>>> [11] assistant/qa_expert-test_case finish=tool-calls tok(total=55520,in=1093,out=155,rsn=0,cr=54272) dur=4.3s
+  TEXT>>
+  我将执行 R2 复检。首先并行读取修复后的 TP 文件和 repair-log。
+  TOOL[read] status=completed
+  TOOL[read] status=completed
+  TOOL[glob] status=completed
+
+>>> [12] assistant/qa_expert-test_case finish=tool-calls tok(total=61614,in=6268,out=50,rsn=0,cr=55296) dur=2.8s
+  TOOL[read] status=completed
+
+>>> [13] assistant/qa_expert-test_case finish=tool-calls tok(total=63682,in=1292,out=950,rsn=0,cr=61440) dur=12.0s
+  TEXT>>
+  已读取 repair-log。现在核对修复方机验证据和四条问题修复情况，并回读改动条目。
+  
+  **修复方机验证据核对**：
+  - repair-log `## TP-B01-R1` 小节最后一条 Q-TP-B01-R1-04 提供了机验证据：`machine_ok=true，failures=0，warnings=0，检查项数 81，tp_rows=29`。四条问题均有修复动作、牵动条目、改动行号记录。证据齐全。
+  
+  **逐条复检**：
+  
+  **Q-TP-B01-R1-01**（TP-003 澄清依据与备注锚点矛盾）：
+  - 修复动作：备注移除 xlsx#I293（300 字），保留前端详设:182 与 xlsx#I283。
+  - 回读 tp-FUNC-01.json:7（TP-003）：备注现为 `前端详细设计文档.md:182 => "..." ;; 风险管理用例设计-增加业务功能.xlsx:用例设计#I283 => "新增风险 - 风险内容包含特殊字符处理"`。xlsx#I293 已移除，不再有 300 字与 C-07 的 500 字符矛盾。**已修复**。
+  
+  **Q-TP-B01-R1-02**（TP-002 与 TP-004 枚举取值近似重复）：
+  - 修复动作：TP-002 用例展开重点移除三项枚举取值，改为聚焦控件类型；备注移除 P579 锚点。
+  - 回读 tp-FUNC-01.json:6（TP-002）：用例展开重点现为 `风险内容文本域控件 , 分类下拉控件 , 来源下拉控件 , 级别下拉控件 , 处理人下拉人员选择 , 审核人自动回显不可改`——三项枚举取值已移除，改为控件类型描述。备注现为 `P571#业务流程 => "..." ;; P591#业务对象 => "分类枚举、来源枚举、级别枚举"`——P579 已移除。TP-004 仍保留枚举取值验证。**已修复**。
+  
+  **Q-TP-B01-R1-03**（TP-002 测试点名称含处理逻辑词）：
+  - 修复动作：名称改为「验证各字段控件类型正确性」。
+  - 回读 tp-FUNC-01.json:6（TP-002）：测试点现为 `验证各字段控件类型正确性`——"取值逻辑"已移除。**已修复**。
+  
+  **Q-TP-B01-R1-04**（TP-007 排序不当）：
+  - 修复动作：交换 TP-008（正向）与 TP-007（异常）物理行顺序。
+  - 回读 tp-FUNC-01.json:11-12：第 11 行为 TP-008（功能正确性，正向主流程），第 12 行为 TP-007（异常与错误处理）。正向排在异常之前。编号未变（TP-007/TP-008 保持原编号），仅物理行顺序调整。**已修复**。
+  
+  **本轮新增或改动条目检查**：
+  - tp-FUNC-01.json 改动行：第 6 行（TP-002）、第 7 行（TP-003）、第 11-12 行（TP-007/TP-008 交换）。其余条目无变化。
+  - tp-FUNC-02.json：未改动，不重复检查。
+  - TP-002 改名后名称"验证各字段控件类型正确性"符合命名规范，无结果词、处理逻辑、具体值、并列双结果。
+  - TP-002 用例展开重点改为控件类型后与 TP-004 无重复。
+  - TP-003 备注 xlsx#I283 内容经 R1 已核实为"新增风险 - 风险内容包含特殊字符处理"，与展开重点"风险内容特殊字符处理"一致。
+  - TP-007/TP-008 编号保持稳定，物理行顺序正确（正向 → 异常）。
+  
+  现在追加报告：
+  TOOL[read] status=completed
+
+>>> [14] assistant/qa_expert-test_case finish=tool-calls tok(total=66093,in=2450,out=923,rsn=0,cr=62720) dur=11.9s
+  TOOL[edit] status=completed
+
+>>> [15] assistant/qa_expert-test_case finish=stop tok(total=66537,in=1079,out=434,rsn=0,cr=65024) dur=10.4s
+  TEXT>>
+  报告已更新。回报结论：
+  
+  ---
+  
+  **TP-B01-R2 复检结论**
+  
+  - **轮次**：R2（复检）
+  - **修复方机验证据**：齐全（repair-log `## TP-B01-R1` 小节提供 `machine_ok=true，failures=0，warnings=0，检查项数 81，tp_rows=29`），四条问题均有修复动作、牵动条目、改动行号记录
+  - **阻塞项**：0
+  - **重大问题**：0
+  - **一般问题**：0
+  - **收敛判定**：Y
+  
+  **四条旧问题复检结果**：
+  
+  | 编号 | 分级 | 复检结果 | 说明 |
+  |---|---|---|---|
+  | Q-TP-B01-R1-01 | 重大 | 已关闭 | TP-003 备注已移除 xlsx#I293（300 字），不再与 C-07 答复（500 字符）矛盾 |
+  | Q-TP-B01-R1-02 | 重大 | 已关闭 | TP-002 用例展开重点已移除三项枚举取值，改为控件类型描述；备注 P579 已移除，与 TP-004 无重复 |
+  | Q-TP-B01-R1-03 | 重大 | 已关闭 | TP-002 名称已改为「验证各字段控件类型正确性」，"取值逻辑"已移除 |
+  | Q-TP-B01-R1-04 | 一般 | 已关闭 | TP-008（正向）与 TP-007（异常）物理行顺序已交换，正向在前，编号稳定 |
+  
+  **改动条目检查**：TP-002、TP-003、TP-007/TP-008 四条改动条目已逐条复核，命名合规、无重复、锚点有效、排序正确，无新增问题。tp-FUNC-02.json 无改动未重复检查。
+  
+  **三类问题计数**：阻塞 0 / 重大 0 / 一般 0

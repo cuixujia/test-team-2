@@ -1,0 +1,84 @@
+﻿### test-expert | TC修复B02R1 | msg 4
+CMD: python3 /home/cuixujia/work/parallel-task22-doc-v2/.opencode/skills/quality-check/scripts/verify_citation.py --docs /hom
+OUT_HEAD: { |   "ok": true, |   "summary": { |     "index_anchors": 0, |     "tp_rows": 14, |     "tc_rows": 46, |     "tp_methodology": 0, |     "tc_methodology": 0, |     "checks": 96, |     "failures": 0, |     "warnings": 0 |   }, |   "failures": [], |   "warnings": [], |   "entry_lines": { |     "tp-F03.json": { |       "TP-001": 5, |       "TP-002": 6, |       "TP-003": 7, |       "TP-004": 8, |       "TP-005": 9, |       "TP-006": 10, |       
+
+### test-expert | TC修复B02R1 | msg 8
+CMD: python3 /home/cuixujia/work/parallel-task22-doc-v2/.opencode/skills/quality-check/scripts/verify_citation.py --docs /hom
+OUT_HEAD: { |   "ok": true, |   "summary": { |     "index_anchors": 0, |     "tp_rows": 14, |     "tc_rows": 46, |     "tp_methodology": 0, |     "tc_methodology": 0, |     "checks": 97, |     "failures": 0, |     "warnings": 0 |   }, |   "failures": [], |   "warnings": [], |   "entry_lines": { |     "tp-F03.json": { |       "TP-001": 5, |       "TP-002": 6, |       "TP-003": 7, |       "TP-004": 8, |       "TP-005": 9, |       "TP-006": 10, |       
+
+### test-expert | TC修复B01R1 | msg 14
+CMD: python3 /home/cuixujia/work/parallel-task22-doc-v2/.opencode/skills/quality-check/scripts/verify_citation.py --docs /hom
+OUT_HEAD: { |   "ok": true, |   "summary": { |     "index_anchors": 0, |     "tp_rows": 38, |     "tc_rows": 165, |     "tp_methodology": 3, |     "tc_methodology": 9, |     "checks": 358, |     "failures": 0, |     "warnings": 0 |   }, |   "failures": [], |   "warnings": [], |   "entry_lines": { |     "tp-F01.json": { |       "TP-001": 5, |       "TP-011": 6, |       "TP-012": 7, |       "TP-002": 8, |       "TP-003": 9, |       "TP-004": 10, |     
+
+### test-expert | TC修复B01R1 | msg 19
+CMD: python3 /home/cuixujia/work/parallel-task22-doc-v2/.opencode/skills/quality-check/scripts/verify_citation.py --docs /hom
+OUT_HEAD: { |   "ok": true, |   "summary": { |     "index_anchors": 0, |     "tp_rows": 38, |     "tc_rows": 165, |     "tp_methodology": 3, |     "tc_methodology": 9, |     "checks": 358, |     "failures": 0, |     "warnings": 0 |   }, |   "failures": [], |   "warnings": [], |   "entry_lines": { |     "tp-F01.json": { |       "TP-001": 5, |       "TP-011": 6, |       "TP-012": 7, |       "TP-002": 8, |       "TP-003": 9, |       "TP-004": 10, |     
+
+### qa-expert | TC质检B02R1 | msg 3
+CMD: python3 /home/cuixujia/work/parallel-task22-doc-v2/.opencode/skills/quality-check/scripts/verify_citation.py --docs /hom
+OUT_HEAD: { |   "ok": true, |   "summary": { |     "index_anchors": 0, |     "tp_rows": 14, |     "tc_rows": 46, |     "tp_methodology": 0, |     "tc_methodology": 0, |     "checks": 96, |     "failures": 0, |     "warnings": 0 |   }, |   "failures": [], |   "warnings": [], |   "entry_lines": { |     "tp-F03.json": { |       "TP-001": 5, |       "TP-002": 6, |       "TP-003": 7, |       "TP-004": 8, |       "TP-005": 9, |       "TP-006": 10, |       
+
+### qa-expert | TC质检B01R1 | msg 7
+CMD: python3 /home/cuixujia/work/parallel-task22-doc-v2/.opencode/skills/quality-check/scripts/verify_citation.py --docs /hom
+OUT_HEAD: { |   "ok": true, |   "summary": { |     "index_anchors": 0, |     "tp_rows": 38, |     "tc_rows": 165, |     "tp_methodology": 3, |     "tc_methodology": 10, |     "checks": 363, |     "failures": 0, |     "warnings": 0 |   }, |   "failures": [], |   "warnings": [], |   "entry_lines": { |     "tp-F01.json": { |       "TP-001": 5, |       "TP-011": 6, |       "TP-012": 7, |       "TP-002": 8, |       "TP-003": 9, |       "TP-004": 10, |    
+
+### test-expert | TC生成B02 | msg 7
+CMD: python3 /home/cuixujia/work/parallel-task22-doc-v2/.opencode/skills/quality-check/scripts/verify_citation.py --docs /hom
+OUT_HEAD: { |   "ok": false, |   "summary": { |     "index_anchors": 0, |     "tp_rows": 14, |     "tc_rows": 46, |     "tp_methodology": 0, |     "tc_methodology": 0, |     "checks": 96, |     "failures": 4, |     "warnings": 0 |   }, |   "failures": [ |     { |       "record": "tc-F03.json TC-004", |       "field": "备注", |       "anchor": "产品需求说明书PRD.docx:P684#业务界面 => \"审核操作区：仅在状态为\"待审核\"且当前用户有审核权限时显示\"通过\"\"拒绝\"两个按钮。\"", |       "reason"
+
+### test-expert | TC生成B02 | msg 9
+CMD: python3 /home/cuixujia/work/parallel-task22-doc-v2/.opencode/skills/quality-check/scripts/verify_citation.py --docs /hom
+OUT_HEAD: { |   "ok": true, |   "summary": { |     "index_anchors": 0, |     "tp_rows": 14, |     "tc_rows": 46, |     "tp_methodology": 0, |     "tc_methodology": 0, |     "checks": 96, |     "failures": 0, |     "warnings": 0 |   }, |   "failures": [], |   "warnings": [], |   "entry_lines": { |     "tp-F03.json": { |       "TP-001": 5, |       "TP-002": 6, |       "TP-003": 7, |       "TP-004": 8, |       "TP-005": 9, |       "TP-006": 10, |       
+
+### test-expert | TC生成B01 | msg 17
+CMD: python3 /home/cuixujia/work/parallel-task22-doc-v2/.opencode/skills/quality-check/scripts/verify_citation.py --docs /hom
+OUT_HEAD: { |   "ok": true, |   "summary": { |     "index_anchors": 0, |     "tp_rows": 38, |     "tc_rows": 165, |     "tp_methodology": 3, |     "tc_methodology": 10, |     "checks": 363, |     "failures": 0, |     "warnings": 0 |   }, |   "failures": [], |   "warnings": [], |   "entry_lines": { |     "tp-F01.json": { |       "TP-001": 5, |       "TP-011": 6, |       "TP-012": 7, |       "TP-002": 8, |       "TP-003": 9, |       "TP-004": 10, |    
+
+### test-expert | TC生成B01 | msg 19
+CMD: python3 /home/cuixujia/work/parallel-task22-doc-v2/.opencode/skills/quality-check/scripts/verify_citation.py --docs /hom
+OUT_HEAD: { |   "ok": true, |   "summary": { |     "index_anchors": 0, |     "tp_rows": 38, |     "tc_rows": 165, |     "tp_methodology": 3, |     "tc_methodology": 10, |     "checks": 363, |     "failures": 0, |     "warnings": 0 |   }, |   "failures": [], |   "warnings": [], |   "entry_lines": { |     "tp-F01.json": { |       "TP-001": 5, |       "TP-011": 6, |       "TP-012": 7, |       "TP-002": 8, |       "TP-003": 9, |       "TP-004": 10, |    
+
+### test-expert | TP修复B01R1 | msg 10
+CMD: python3 /home/cuixujia/work/parallel-task22-doc-v2/.opencode/skills/quality-check/scripts/verify_citation.py --docs /hom
+OUT_HEAD: { |   "ok": true, |   "summary": { |     "index_anchors": 0, |     "tp_rows": 38, |     "tc_rows": 0, |     "tp_methodology": 3, |     "tc_methodology": 0, |     "checks": 74, |     "failures": 0, |     "warnings": 0 |   }, |   "failures": [], |   "warnings": [], |   "entry_lines": { |     "tp-F01.json": { |       "TP-001": 5, |       "TP-011": 6, |       "TP-012": 7, |       "TP-002": 8, |       "TP-003": 9, |       "TP-004": 10, |       "
+
+### test-expert | TP修复B02R1 | msg 7
+CMD: python3 /home/cuixujia/work/parallel-task22-doc-v2/.opencode/skills/quality-check/scripts/verify_citation.py --docs /hom
+OUT_HEAD: { |   "ok": true, |   "summary": { |     "index_anchors": 0, |     "tp_rows": 30, |     "tc_rows": 0, |     "tp_methodology": 1, |     "tc_methodology": 0, |     "checks": 60, |     "failures": 0, |     "warnings": 0 |   }, |   "failures": [], |   "warnings": [], |   "entry_lines": { |     "tp-F03.json": { |       "TP-001": 5, |       "TP-002": 6, |       "TP-003": 7, |       "TP-004": 8, |       "TP-005": 9, |       "TP-006": 10, |       "
+
+### qa-expert | TP质检B02R1 | msg 3
+CMD: python3 /home/cuixujia/work/parallel-task22-doc-v2/.opencode/skills/quality-check/scripts/verify_citation.py --docs /hom
+OUT_HEAD: { |   "ok": true, |   "summary": { |     "index_anchors": 0, |     "tp_rows": 16, |     "tc_rows": 0, |     "tp_methodology": 1, |     "tc_methodology": 0, |     "checks": 39, |     "failures": 0, |     "warnings": 0 |   }, |   "failures": [], |   "warnings": [], |   "entry_lines": { |     "tp-F03.json": { |       "TP-001": 5, |       "TP-002": 6, |       "TP-003": 7, |       "TP-004": 8, |       "TP-005": 9, |       "TP-006": 10, |       "
+
+### qa-expert | TP质检B01R1 | msg 2
+CMD: python3 /home/cuixujia/work/parallel-task22-doc-v2/.opencode/skills/quality-check/scripts/verify_citation.py --docs /hom
+OUT_HEAD: { |   "ok": true, |   "summary": { |     "index_anchors": 0, |     "tp_rows": 36, |     "tc_rows": 0, |     "tp_methodology": 3, |     "tc_methodology": 0, |     "checks": 64, |     "failures": 0, |     "warnings": 0 |   }, |   "failures": [], |   "warnings": [], |   "entry_lines": { |     "tp-F01.json": { |       "TP-001": 5, |       "TP-002": 6, |       "TP-003": 7, |       "TP-004": 8, |       "TP-005": 9, |       "TP-006": 10, |       "
+
+### test-expert | TP生成B02 | msg 10
+CMD: python3 /home/cuixujia/work/parallel-task22-doc-v2/.opencode/skills/quality-check/scripts/verify_citation.py --docs /hom
+OUT_HEAD: { |   "ok": true, |   "summary": { |     "index_anchors": 0, |     "tp_rows": 16, |     "tc_rows": 0, |     "tp_methodology": 1, |     "tc_methodology": 0, |     "checks": 39, |     "failures": 0, |     "warnings": 0 |   }, |   "failures": [], |   "warnings": [], |   "entry_lines": { |     "tp-F03.json": { |       "TP-001": 5, |       "TP-002": 6, |       "TP-003": 7, |       "TP-004": 8, |       "TP-005": 9, |       "TP-006": 10, |       "
+
+### test-expert | TP生成B01 | msg 20
+CMD: python3 /home/cuixujia/work/parallel-task22-doc-v2/.opencode/skills/quality-check/scripts/verify_citation.py --docs /hom
+OUT_HEAD: { |   "ok": true, |   "summary": { |     "index_anchors": 0, |     "tp_rows": 36, |     "tc_rows": 0, |     "tp_methodology": 3, |     "tc_methodology": 0, |     "checks": 64, |     "failures": 0, |     "warnings": 0 |   }, |   "failures": [], |   "warnings": [], |   "entry_lines": { |     "tp-F01.json": { |       "TP-001": 5, |       "TP-002": 6, |       "TP-003": 7, |       "TP-004": 8, |       "TP-005": 9, |       "TP-006": 10, |       "
+
+### material-expert | 索引修复R1 | msg 6
+CMD: python3 /home/cuixujia/work/parallel-task22-doc-v2/.opencode/skills/quality-check/scripts/verify_citation.py --docs /hom
+OUT_HEAD: { |   "ok": true, |   "summary": { |     "index_anchors": 232, |     "tp_rows": 0, |     "tc_rows": 0, |     "tp_methodology": 0, |     "tc_methodology": 0, |     "checks": 232, |     "failures": 0, |     "warnings": 0 |   }, |   "failures": [], |   "warnings": [], |   "entry_lines": {} | } | 
+
+### qa-expert | 材料质检R1 | msg 3
+CMD: python3 /home/cuixujia/work/parallel-task22-doc-v2/.opencode/skills/quality-check/scripts/verify_citation.py --docs /hom
+OUT_HEAD: { |   "ok": true, |   "summary": { |     "index_anchors": 207, |     "tp_rows": 0, |     "tc_rows": 0, |     "tp_methodology": 0, |     "tc_methodology": 0, |     "checks": 207, |     "failures": 0, |     "warnings": 0 |   }, |   "failures": [], |   "warnings": [], |   "entry_lines": {} | } | 
+
+### material-expert | 索引构建选中功能 | msg 10
+CMD: python3 /home/cuixujia/work/parallel-task22-doc-v2/.opencode/skills/quality-check/scripts/verify_citation.py --docs /hom
+OUT_HEAD: { |   "ok": false, |   "summary": { |     "index_anchors": 207, |     "tp_rows": 0, |     "tc_rows": 0, |     "tp_methodology": 0, |     "tc_methodology": 0, |     "checks": 207, |     "failures": 33, |     "warnings": 0 |   }, |   "failures": [ |     { |       "record": "resources-index L10", |       "field": "锚点", |       "anchor": "产品需求说明书PRD.docx:P67#3.1 承接目标 => \"提供风险列表和检索能力，支持多维度高级搜索以及“全部、我创建的、待我审核的”快捷筛选\"", |       "reason"
+
+### material-expert | 索引构建选中功能 | msg 12
+CMD: python3 /home/cuixujia/work/parallel-task22-doc-v2/.opencode/skills/quality-check/scripts/verify_citation.py --docs /hom
+OUT_HEAD: { |   "ok": false, |   "summary": { |     "index_anchors": 207, |     "tp_rows": 0, |     "tc_rows": 0, |     "tp_methodology": 0, |     "tc_methodology": 0, |     "checks": 207, |     "failures": 5, |     "warnings": 0 |   }, |   "failures": [ |     { |       "record": "resources-index L34", |       "field": "锚点", |       "anchor": "产品需求说明书PRD.docx:P185#4.1 风险上报与审核流程 => \"仅处于\"待审核\"状态的风险可被测试管理人执行通过或拒绝操作（GOAL-02）。\"", |       "rea
+
+### material-expert | 索引构建选中功能 | msg 14
+CMD: python3 /home/cuixujia/work/parallel-task22-doc-v2/.opencode/skills/quality-check/scripts/verify_citation.py --docs /hom
+OUT_HEAD: { |   "ok": true, |   "summary": { |     "index_anchors": 207, |     "tp_rows": 0, |     "tc_rows": 0, |     "tp_methodology": 0, |     "tc_methodology": 0, |     "checks": 207, |     "failures": 0, |     "warnings": 0 |   }, |   "failures": [], |   "warnings": [], |   "entry_lines": {} | } | 
+

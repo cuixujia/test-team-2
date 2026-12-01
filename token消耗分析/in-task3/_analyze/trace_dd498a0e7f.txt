@@ -1,0 +1,817 @@
+SESSION ses_dd498a0e7ffef5kylHtwavZxui
+  title: TP质检-B01-R1 (@qa_expert-test_case subagent)
+  parent: ses_dd4aa0b23ffeLsPNnECMDZZvl2
+  agent(model): msgs=16
+  time: created=1796024524568 updated=1796024715655 dur=191.1s
+  TOKENS: {'total': 721915, 'input': 52714, 'output': 6929, 'reasoning': 0, 'cache_read': 662272, 'cache_write': 0}
+------------------------------------------------------------------------------------------
+[00] user/qa_expert-test_case finish=- tok(total=0,in=0,out=0,rsn=0,cr=0) dur=0.0s
+  TEXT (1342 chars):
+    你是 QA 专家，执行 TP 质检任务。
+    
+    ## 任务类型
+    TP 质检
+    
+    ## 任务目标
+    对 B01 批次测试点文件进行质检，识别阻塞、重大和一般问题，输出质检报告。
+    
+    ## 批号
+    B01
+    
+    ## 问题编号前缀
+    Q-TP-B01-R1-{seq}
+    
+    ## 最少需读取路径
+    1. `/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/output/tp/tp-FUNC-01.json` — FUNC-01 TP 文件
+    2. `/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/output/tp/tp-FUNC-02.json` — FUNC-02 TP 文件
+    3. `/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/state/clarifications.md` — 澄清台账
+    4. `/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/scope/resources-index.md` — 内容索引，按索引定位原文
+    5. `/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/产品需求说明书PRD.docx` — PRD 原文，按索引定位 FUNC-01/FUNC-02 章节
+    6. `/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/风险管理用例设计-增加业务功能.xlsx` — 用例设计表
+    7. `/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/前端详细设计文档.md` — 前端详设
+    
+    ## 产出目标路径
+    `/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/output/reports/qa-tp-B01.md`
+    
+    ## 回报要求
+    回报须含问题清单（编号、分级、问题描述、修复建议）、收敛判定、阻塞项数量。
+
+[01] assistant/qa_expert-test_case finish=tool-calls tok(total=15980,in=873,out=259,rsn=0,cr=14848) dur=4.9s
+  TEXT (47 chars):
+    我将开始执行 B01 批次 TP 质检任务。首先加载所需 skill 并并行读取全部委派路径。
+  TOOL[skill] status=completed
+    title: Loaded skill: quality-check
+    input: {"name": "quality-check"}
+    output(7775 chars):
+    | <skill_content name="quality-check">
+    | # Skill: quality-check
+    | 
+    | # 质检规范
+    | 
+    | 本 skill 定义质检与机验规则。
+    | 
+    | ## 通用纪律
+    | 
+    | - 质检等于机验加语义检。机验覆盖的格式问题不重复入报告。
+    | - failures 逐条记阻塞并判未收敛；warnings 本身不阻塞，但必须逐条写处置，未处置不得收敛。机验只是送检前置，不单独决定语义收敛。
+    | - 一般项不阻塞收敛，但须列编号并说明不影响正确性、覆盖或可定位性。
+    | - 报告只追加，不改写历史轮次。
+    | - 每个条目每个维度只判一次，思考只写结论，不复述规则。
+    | 
+    | ## 报告结构
+    | 
+    | ```markdown
+    | ## {域}R{N}
+    | 
+    | **检查范围**：本轮检视的资料、功能模块或 TP 与批次
+    | 
+    | ### 问题清单
+    | | 问题编号 | 分级 | 条目 | 问题描述 | 证据锚点 | 建议 |
+    | | --- | --- | --- | --- | --- | --- |
+    | | Q-TP-F01-R1-01 | 重大 | tp-F01.json TP-004 | 颗粒度过细 | prd1.md:15 => "……" | 并入 TP-002 |
+    | | Q-TP-F01-R1-02 | 重大 | tp-F01.json TP-006 | 锚点漂移 | 产品需求说明书.docx:P61#4.1 主流程总览 => "……" | 改锚 P63 |
+    | | Q-TP-F01-R1-03 | 重大 | tp-F01.json TP-008 | 摘抄与原文不符 | 字段约束表.xlsx:字段清单#B2 => "……" | 按原文修正摘抄 |
+    | 
+    | ### 对照表复检
+    | | 问题编号 | 复检结果 | 核对说明 |
+    | | --- | --- | --- |
+    | 
+    | ### 新增条目检查
+    | ……
+    | 
+    | ### 收敛判定
+    | Y 或 N，列剩余阻塞与重大项
+    | ```
+    | 
+    | | 字段 | 要求 |
+    | | --- | --- |
+    | | 小节标题 | `## 材料R{N}` / `## TP-B{批号}-R{N}` / `## TC-B{批号}-R{N}`；补充轮用 `## TP-B{批号}-补充` / `## TC-B{批号}-补充`。每份报告只含一个批次 |
+    | | 检查范围 | 本轮实际检视的资料或条目，写本批号与所选功能点；不跨批 |
+    | | 域边界 | 每份报告只评价本域产物。冻结产物作为输入事实，不作为问题对象。TC 报告不得评价或要求修改 TP，TP 报告不得评价或要求修改资料索引，材料报告只评价索引 |
+    | | 问题清单 | 附证据锚点。编号用 `Q-M-R{N}-{seq}`、`Q-TP-{功能号}-R{N}-{seq}`、`Q-TC-{功能号}-R{N}-{seq}`，功能号入编号保证单份 repair-log 内唯一。条目列引用 TP/TC 须带功能文件名，如 `tp-F01.json TP-004`。问题描述只写当前域条目和当前域可执行修正 |
+    | | 复检小节 | 对照表复检只查问题清单中的编号；新增条目检查只查本轮新增或改动条目 |
+    | | 收敛判定 | 同时满足机验证据通过、当前域阻塞与重大均为 0、范围内条目全部检查、覆盖矩阵完整、澄清结论已落实、warnings 已逐条处置、报告结构完整、复检旧问题全部关闭且新增或改动条目已检查，才判 Y；判定语写「阻塞 N / 重大 N / 一般 N；收敛判定 Y/N；一句理由」 |
+    | 
+    | 材料域专用小节追加到材料质检报告：
+    | 
+    | | 小节 | 内容 |
+    | | --- | --- |
+    | | 待澄清问题 | 编号、问题与锚点、影响面、默认建议 |
+    | | 待澄清资料缺口 | 编号、问题描述、缺少的维度或关注点、默认建议 |
+    | 
+    | ## 锚点格式
+    | 
+    | | 原文类型 | 合法格式 |
+    | | --- | --- |
+    | | md、txt、csv | `文件名:起始行-结束行 => "摘抄"` |
+    | ...[truncated 5775 chars]
+  TOOL[skill] status=completed
+    title: Loaded skill: test-point-workflow
+    input: {"name": "test-point-workflow"}
+    output(2535 chars):
+    | <skill_content name="test-point-workflow">
+    | # Skill: test-point-workflow
+    | 
+    | # 测试点生成与清单规范
+    | 
+    | 功能点拆分、命名、颗粒度、模板库与生成流程按 `test-knowledge-canon`【段级索引】行段读取。本文只承载产物清单规则与原文未覆盖的生成细则。
+    | 
+    | ## 生成规则
+    | 
+    | ### 生成红线
+    | 
+    | 违反即虚构，按阻塞处理：
+    | 
+    | 1. 验证对象须有原文锚点；原文没有的字段、功能、状态、角色，不生成 TP。
+    | 2. 不补造业务规则与提示文案，不把未描述内容写成已描述。
+    | 3. 已登记澄清的对象按台账答复生成，未答复按默认建议，二者给出的取值可作断言；未登记且原文无支撑的内容只写宽泛表述，不写死具体值、阈值、枚举值、文案，不得整块跳过不列。
+    | 4. 三类依据的 TP 均须带原文锚点。
+    | 
+    | ### 条目与命名细则
+    | 
+    | - 查询/筛选：并列且规则相同的查询项合为一条 TP，`用例展开重点` 逐项点名；PRD 明文规定不同结果的须拆。
+    | - 描述不清：并列条件规则未明 → 按同一目标合一条，不自造规则。
+    | - 并列双结果：同一处理逻辑可合，PRD 规定不同规则则拆。
+    | - 「验证XX功能」式：直属 TC 承载两类及以上判定维度才合规，否则拆分；PRD 原词照抄不受此限。
+    | 
+    | ### 排序规则
+    | 
+    | - 每个功能文件只含本功能 TP：先功能级，按正向 → 核心逻辑与状态 → 异常处理 → 边界与数据校验 → 其他排列，再以场景级收尾。
+    | - 场景级 TP 归入流程起点或主承载功能的文件，归属不明查主件说明。
+    | 
+    | ## 清单结构
+    | 
+    | 一个业务功能一个文件，按清单编号命名 `tp-{功能号}.json`，UTF-8 JSON。文件骨架：
+    | 
+    | ```json
+    | {
+    |   "name": "F01-TP",
+    |   "headers": ["AI测试点编号", "系统功能", "测试点", "类型", "测试维度", "所属小类", "用例展开重点", "依据类型", "备注"],
+    |   "rows": [
+    |     ["TP-001", "F01 需求新增", "验证新增界面展示正确性", "功能级", "基础功能", "功能正确性", "UI：页面布局 , 元素可见性", "原文依据", "prd1.md:5 => \"系统支持新增个人客户与对公客户\""],
+    |     ["TP-002", "F01 需求新增", "验证正常输入新增功能正确性", "功能级", "基础功能", "功能正确性", "正向主流程 , 数据落库 , 状态变更", "澄清依据(C-01)", "产品需求说明书.docx:P15#保存流程 => \"保存成功后状态置为待审核\""],
+    |     ["TP-003", "F01 需求新增", "验证新增输入域长度与字符约束", "功能级", "基础功能", "字段校验", "姓名最大长度 , 姓名特殊字符与空格 , 年龄数值精度", "补充条目", "字段约束表.xlsx:字段清单#B2 => \"表单字段：姓名、年龄\""]
+    |   ]
+    | }
+    | ```
+    | 
+    | ### 字段要求
+    | 
+    | 顶层字段：
+    | 
+    | | 字段 | 要求 |
+    | |---|---|
+    | | name | `功能号-TP`，如 `F01-TP` |
+    | | headers | 下列数据字段名数组，顺序固定、逐字用表内中文名 |
+    | | rows | 每条 TP 一个数组，与 headers 一一对应，独占一个物理行 |
+    | 
+    | 数据字段：
+    | 
+    | | 字段 | 要求 |
+    | |---|---|
+    | | AI测试点编号 | 各文件独立，自 `TP-001` 起三位递增，文件内永久稳定、不得复用。删除或插入条目不改其他编号，删除留空号；新增取本文件当前最大号加一，不回填空号。机验 `TP-\d+` |
+    | | 系统功能 | scope 选中功能，`F01 需求新增` 格式；禁自
+    | ...[truncated 535 chars]
+  TOOL[read] status=completed
+    title: session-20261130-152307/output/tp/tp-FUNC-01.json
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/output/tp/tp-FUNC-01.json"}
+    output(4609 chars):
+    | <path>/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/output/tp/tp-FUNC-01.json</path>
+    | <type>file</type>
+    | <content>
+    | 1: {
+    | 2:   "name": "F01-TP",
+    | 3:   "headers": ["AI测试点编号", "系统功能", "测试点", "类型", "测试维度", "所属小类", "用例展开重点", "依据类型", "备注"],
+    | 4:   "rows": [
+    | 5:     ["TP-001", "F01 新增风险", "验证新增风险界面展示正确性", "功能级", "界面与体验（UI/UX）", "布局与适配", "表单页布局 , 六项必填字段控件可见 , 附件上传区可见 , 提交与取消按钮可见", "原文依据", "产品需求说明书PRD.docx:P596#业务界面 => \"风险登记表单页：六项必填字段 + 附件上传区 + 提交/取消操作；必填字段缺失时的行内或全局错误提示。\""],
+    | 6:     ["TP-002", "F01 新增风险", "验证各字段控件类型与取值逻辑正确性", "功能级", "基础功能", "字段校验", "风险内容文本域控件 , 分类下拉枚举取值 , 来源下拉枚举取值 , 级别下拉枚举取值 , 处理人下拉人员选择 , 审核人自动回显不可改", "原文依据", "产品需求说明书PRD.docx:P571#业务流程 => \"在风险表单中填写六项必填信息：风险内容、风险分类、风险来源、风险级别、处理人、审核人；按需上传附件（选填）。\" ;; 产品需求说明书PRD.docx:P579#业务规则 => \"BR-RISK-04 字典依赖：分类、来源、级别等字段取值来自系统维护的字典，字典为空或不可用时应阻止提交并提示，不得由前端硬编码兜底。\" ;; 产品需求说明书PRD.docx:P591#业务对象 => \"分类枚举、来源枚举、级别枚举\""],
+    | 7:     ["TP-003", "F01 新增风险", "验证风险内容输入域长度与字符约束", "功能级", "基础功能", "字段校验", "风险内容最小长度 , 风险内容最大长度 , 风险内容特殊字符处理 , 风险内容换行符与空格处理", "澄清依据(C-07)", "前端详细设计文档.md:182 => \"| content | string | 风险内容（列表显示摘要，详情显示全文） |\" ;; 风险管理用例设计-增加业务功能.xlsx:用例设计#I293 => \"新增风险 - 风险内容达到最大长度 300 字\" ;; 风险管理用例设计-增加业务功能.xlsx:用例设计#I283 => \"新增风险 - 风险内容包含特殊字符处理\""],
+    | 8:     ["TP-004", "F01 新增风险", "验证枚举字段字典取值与空字典拦截", "功能级", "基础功能", "字段校验", "分类枚举取值验证 , 来源枚举取值验证 , 级别枚举取值验证 , 字典为空时阻止提交", "澄清依据(C-08)", "产品需求说明书PRD.docx:P579#业务规则 => \"BR-RISK-04 字典依赖：分类、来源、级别等字段取值来自系统维护的字典，字典为空或不可用时应阻止提交并提示，不得由前端硬编码兜底。\" ;; 前端详细设计文档.md:209 => \"| 分类 | 技术风险 / 需求风险 / 进度风险 / 资源风险 / 外部依赖风险 |\" ;; 前端详细设计文档.md:210 => \"| 来源 | 测试发现 / 代码评审 / 线上问题 / 项目例会 / 人工上报 |\" ;; 前端详细设计文档.md:211 => \"| 级别 | high=高（红色）/ medium=中（橙色）/ low=低（绿色） |\""],
+    | 9:     ["TP-005", "F01 新增风险", "验证处理人选择范围与审核人回显规则", "功能级", "基础功能", "字段校验", "处理人可选范围限定项目成员 , 审核人自动回显不可编辑 , 处理人与审核人不可同一人", "澄清依据(C-09)", "风险管理用例设计-增加业务功能.xlsx:用例设计#I218 => \"验证审核人字段自动回显正确性\" ;; 风险管理用例设计-增加业务功能.xlsx:用例设计#I286 =
+    | ...[truncated 2609 chars]
+  TOOL[read] status=completed
+    title: session-20261130-152307/output/tp/tp-FUNC-02.json
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/output/tp/tp-FUNC-02.json"}
+    output(6401 chars):
+    | <path>/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/output/tp/tp-FUNC-02.json</path>
+    | <type>file</type>
+    | <content>
+    | 1: {
+    | 2:   "name": "F02-TP",
+    | 3:   "headers": ["AI测试点编号", "系统功能", "测试点", "类型", "测试维度", "所属小类", "用例展开重点", "依据类型", "备注"],
+    | 4:   "rows": [
+    | 5:     ["TP-001", "F02 列表展示", "验证风险列表页展示正确性", "功能级", "界面与体验（UI/UX）", "布局与适配", "快捷筛选Tab布局 , 高级搜索区八项条件控件 , 列表表格列字段 , 分页控件 , 导出按钮 , 结果集统计", "原文依据", "产品需求说明书PRD.docx:P634#业务界面 => \"列表页布局：顶部快捷筛选 Tab（全部/我创建的/待我审核的）；高级搜索区（八项条件控件 + 查询/重置）；列表表格（风险内容摘要、分类、级别、状态、处理人、审核人、创建时间、最近更新时间等列，支持部分列排序）；分页控件。\" ;; 前端详细设计文档.md:66 => \"2. **快捷筛选 Tab 区**：三个 Tab——全部（默认选中）/ 我创建的 / 待我审核的，各 Tab 带符合当前视角的数量徽标。\""],
+    | 6:     ["TP-002", "F02 列表展示", "验证列表默认加载全部视图与权限过滤", "功能级", "基础功能", "业务规则", "默认加载全部视图第1页 , 按用户可见权限过滤 , 无权风险不出现 , 不同角色可见范围差异", "原文依据", "产品需求说明书PRD.docx:P613#业务规则 => \"BR-LIST-01 默认视图：\" ;; 产品需求说明书PRD.docx:P613#业务规则 => \"视图是默认入口，必须按用户可见权限过滤，不可越权看到无权限风险（权限判定见 FUNC-09）。\" ;; 产品需求说明书PRD.docx:P607#业务流程 => \"默认加载\" ;; 产品需求说明书PRD.docx:P607#业务流程 => \"视图：按当前用户的可见权限返回可访问的风险记录，分页展示。\""],
+    | 7:     ["TP-003", "F02 列表展示", "验证快捷筛选语义与切换正确性", "功能级", "基础功能", "功能正确性", "我创建的仅显示当前用户创建 , 待我审核的仅显示审核人为当前用户且待审核 , 切换Tab重置分页至第1页 , Tab数量徽标正确 , Tab高亮状态", "原文依据", "产品需求说明书PRD.docx:P614#业务规则 => \"BR-LIST-02 快捷筛选语义：\" ;; 产品需求说明书PRD.docx:P614#业务规则 => \"以创建人字段=当前用户为准；\" ;; 产品需求说明书PRD.docx:P614#业务规则 => \"以审核人字段=当前用户且状态为\" ;; 产品需求说明书PRD.docx:P614#业务规则 => \"为准；两者可与高级搜索叠加。\" ;; 前端详细设计文档.md:53 => \"| 测试人员（tester） | 普通用户 | \"我创建的\"= 创建人为当前用户；无审核按钮；\"待我审核的\"Tab 数据为空 |\" ;; 前端详细设计文档.md:54 => \"| 测试管理人（manager） | 审核职责用户 | \"待我审核的\"= 审核人为当前用户且状态为待审核；对待审核风险可见\"通过 / 拒绝\"按钮 |\""],
+    | 8:     ["TP-004", "F02 列表展示", "验证八项高级搜索独立与组合查询", "功能级", "基础功能", "功能正确性", "风险内容模糊匹配 , 分类精确筛选 , 来源精确筛选 , 级别精确筛选 , 状态精确筛选 , 处理人精确筛选 , 审核人精确筛选 , 创建时间区间筛选 , 多条件组合查询", "原文依据", "产品需求说明书PRD.docx:P615#业务规则 => \"BR-LIST-03 高级搜索维度固定集：风险内容、分类、来源、级别、状态、处理人、审核人、创建时间共八项，不得随意增减核心维度。\" ;; 产品需求说明书PRD.docx:P609#业务流程 =>
+    | ...[truncated 4401 chars]
+  TOOL[read] status=completed
+    title: session-20261130-152307/state/clarifications.md
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/state/clarifications.md"}
+    output(1856 chars):
+    | <path>/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/state/clarifications.md</path>
+    | <type>file</type>
+    | <content>
+    | 1: # 澄清记录
+    | 2: 
+    | 3: | 编号 | 来源 | 问题 | 影响面 | 默认建议 | 答复 | 状态 |
+    | 4: | --- | --- | --- | --- | --- | --- | --- |
+    | 5: | C-01 | Q-M-R1-C1 | PRD 六项必填字段与用例设计表扩展字段（预计风险影响/风险类型/版本/上报日期/上报人/跟进人）矛盾 | FUNC-01 字段矩阵无法确定 | 以 PRD 六项必填为准，扩展字段仅在 TC 补充条目覆盖 | 接受默认建议 | 已答复 |
+    | 6: | C-02 | Q-M-R1-C2 | 快捷筛选名称 PRD"我创建的"与用例设计表"我上报的"术语差异 | FUNC-02 术语统一 | 以 PRD"我创建的"为准 | 接受默认建议 | 已答复 |
+    | 7: | C-03 | Q-M-R1-C3 | 列表操作栏按钮 PRD/详设只读 vs 用例设计表显示编辑/复制/删除/审核矛盾 | FUNC-02 是否只读判定 | 以 BR-LIST-05 为准仅查看详情，操作按钮归 FUNC-04/05/06/03 | 接受默认建议 | 已答复 |
+    | 8: | C-04 | Q-M-R1-C4 | 高级搜索维度 PRD 八项固定集 vs 用例设计表扩展维度（编号/措施/版本等）矛盾 | FUNC-02 搜索覆盖范围 | 以 PRD 八项为准，扩展维度不纳入本轮 | 接受默认建议 | 已答复 |
+    | 9: | C-05 | Q-M-R1-C5 | 风险分类/来源枚举值前端详设 vs 用例设计表不一致 | FUNC-01/02 枚举测试数据 | 以前端详设 6.2 枚举字典为准 | 接受默认建议 | 已答复 |
+    | 10: | C-06 | Q-M-R1-C6 | 风险编号格式前端详设 RSK-YYYY-NNNN vs 用例设计表项目编号_RM+序号 | FUNC-01 编号生成测试口径 | 以前端详设格式为准 | 接受默认建议 | 已答复 |
+    | 11: | C-07 | Q-M-R1-D1 | 风险内容字段长度/类型/字符约束未定义 | FUNC-01 字段校验测试维度 | 最长 500 字符、最短 1 字符，允许中英文及特殊字符 | 接受默认建议 | 已答复 |
+    | 12: | C-08 | Q-M-R1-D2 | 分类/来源/级别枚举值清单 PRD 未给出 | FUNC-01 枚举字段测试维度 | 分类五项/来源五项/级别三项单选，字典空时阻止提交 | 接受默认建议 | 已答复 |
+    | 13: | C-09 | Q-M-R1-D3 | 处理人/审核人选择范围与方式未定义 | FUNC-01 人员选择测试维度 | 处理人项目成员单选，审核人自动回显不可改，不可同一人 | 接受默认建议 | 已答复 |
+    | 14: | C-10 | Q-M-R1-D4 | 附件数量/大小/格式/文件名约束未定义 | FUNC-01 附件上传测试维度 | 上限 5 个，0KB 拦截，20MB 上限，允许 doc/docx/xls/xlsx/png/gif/jpg/zip | 接受默认建议 | 已答复 |
+    | 15: | C-11 | Q-M-R1-D5 | 列表可排序列清单与排序规则未定义 | FUNC-02 排序测试维度 | 创建时间/更新时间/级别三列，默认创建时间降序 | 接受默认建议 | 已答复 |
+    | 16: | C-12 | Q-M-R1-D6 | 列表分页参数与页码跳转规则未定义 | FUNC-02 分页测试维度 | 10/20/50 每页，支持跳转，非法页码修正，最大 500 条 | 接受默认建议 | 已答复 |
+    | 17: | C-13 | Q-M-R1-D7 | 详情页时间线节点清单与时间格式未定义 | FUNC-02 详情展示测试维度 | 创建/提交/审核/推送/回写/关闭六类，未发生不显示 | 接受默认建议 | 已答复 |
+    | 
+    | (End of file - total 17 lines)
+    | </content>
+  TOOL[read] status=completed
+    title: session-20261130-152307/scope/resources-index.md
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/scope/resources-index.md"}
+    output(15592 chars):
+    | <path>/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/scope/resources-index.md</path>
+    | <type>file</type>
+    | <content>
+    | 1: # 资料索引
+    | 2: 
+    | 3: > 选中功能：FUNC-01 新增风险、FUNC-02 列表展示
+    | 4: 
+    | 5: ---
+    | 6: 
+    | 7: ## 文件：产品需求说明书PRD.docx
+    | 8: 
+    | 9: ### 4.1 风险上报与审核流程
+    | 10: - 锚点：产品需求说明书PRD.docx:P157#4.1 风险上报与审核流程 => "参与角色：测试人员、测试管理人；系统自动完成必填校验、状态变更和审核提醒发送。" ;; 产品需求说明书PRD.docx:P160#4.1 风险上报与审核流程 => "输入：风险内容、风险分类、风险来源、风险级别、处理人、审核人（均必填），附件（选填）。"
+    | 11: - 概要：参与角色为测试人员、测试管理人；触发事件为新增风险；输入六项必填字段+附件选填；输出为待审核风险记录与审核提醒；分支含必填缺失阻止提交、审核通过进入已审核/待同步并推送雪狼、审核拒绝直接关闭不可重提；不新增工作台审核 tab
+    | 12: 
+    | 13: ### 4.3 风险查询、跟踪与统计流程
+    | 14: - 锚点：产品需求说明书PRD.docx:P219#4.3 风险查询、跟踪与统计流程 => "参与角色：风险列表用户（含测试人员、测试管理人及其他有权限用户）、系统取数与展示组件。" ;; 产品需求说明书PRD.docx:P222#4.3 风险查询、跟踪与统计流程 => "输入：当前用户身份与权限；快捷筛选项（全部/我创建的/待我审核的）；高级搜索条件（风险内容、分类、来源、级别、状态、处理人、审核人、创建时间等）；关联页面的取数口径。"
+    | 15: - 概要：参与角色为风险列表用户；触发事件为进入列表页、切换快捷筛选或组合高级搜索；输入含用户身份权限、全部/我创建的/待我审核的快捷筛选、八项高级搜索条件；分支含全部视图按权限过滤、我创建的仅当前用户创建、待我审核的仅测试管理人待审核、高级搜索多条件组合
+    | 16: 
+    | 17: ### 5.1 表外复用与未纳入说明
+    | 18: - 锚点：产品需求说明书PRD.docx:P444#5.1 表外复用与未纳入说明 => "完全复用的存量功能：本次召回未发现一体化测试平台（SYS_NEBULA）内可直接复用的项目风险管理存量功能，因此第五章矩阵中不存在" ;; 产品需求说明书PRD.docx:P444#5.1 表外复用与未纳入说明 => "条目。所有 17 项功能均为新增或调整。" ;; 产品需求说明书PRD.docx:P451#5.1 表外复用与未纳入说明 => "FUNC-01" ;; 产品需求说明书PRD.docx:P452#5.1 表外复用与未纳入说明 => "新增风险" ;; 产品需求说明书PRD.docx:P453#5.1 表外复用与未纳入说明 => "FUNC-01" ;; 产品需求说明书PRD.docx:P454#5.1 表外复用与未纳入说明 => "风险登记与提交" ;; 产品需求说明书PRD.docx:P455#5.1 表外复用与未纳入说明 => "改名，内容不变" ;; 产品需求说明书PRD.docx:P456#5.1 表外复用与未纳入说明 => "FUNC-02" ;; 产品需求说明书PRD.docx:P457#5.1 表外复用与未纳入说明 => "列表展示" ;; 产品需求说明书PRD.docx:P458#5.1 表外复用与未纳入说明 => "FUNC-07" ;; 产品需求说明书PRD.docx:P459#5.1 表外复用与未纳入说明 => "风险列表高级搜索与快捷筛选" ;; 产品需求说明书PRD.docx:P460#5.1 表外复用与未纳入说明 => "改名并合并为一个条目（用户要求），不再重复" ;; 产品需求说明书PRD.docx:P536#5.1 表外复用与未纳入说明 => "（已删除）" ;; 产品需求说明书PRD.docx:P538#5.1 表外复用与未纳入说明 => "FUNC-10" ;; 产品需求说明书PRD.docx:P539#5.1 表外复用与未纳入说明 => "审核通过推送雪狼" ;; 产品需
+    | ...[truncated 13592 chars]
+
+[02] assistant/qa_expert-test_case finish=tool-calls tok(total=37952,in=22048,out=288,rsn=0,cr=15616) dur=7.7s
+  TEXT (39 chars):
+    已读取全部委派路径。现在执行机验命令，同时并行读取前端详设文件以备语义验回读。
+  TOOL[bash] status=completed
+    title: 执行 TP 机验命令
+    input: {"command": "python3 /home/harness/.config/opencode/skills/quality-check/scripts/verify_citation.py --docs /home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs --tp /home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/output/tp/tp-FUNC-01.json --tp /home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/output/tp/tp-FUNC-02.json --clar /home/harne
+    output(894 chars):
+    | {
+    |   "ok": true,
+    |   "summary": {
+    |     "index_anchors": 0,
+    |     "tp_rows": 29,
+    |     "tc_rows": 0,
+    |     "tp_methodology": 1,
+    |     "tc_methodology": 0,
+    |     "checks": 83,
+    |     "failures": 0,
+    |     "warnings": 0
+    |   },
+    |   "failures": [],
+    |   "warnings": [],
+    |   "entry_lines": {
+    |     "tp-FUNC-01.json": {
+    |       "TP-001": 5,
+    |       "TP-002": 6,
+    |       "TP-003": 7,
+    |       "TP-004": 8,
+    |       "TP-005": 9,
+    |       "TP-006": 10,
+    |       "TP-007": 11,
+    |       "TP-008": 12,
+    |       "TP-009": 13,
+    |       "TP-010": 14,
+    |       "TP-011": 15,
+    |       "TP-012": 16,
+    |       "TP-013": 17
+    |     },
+    |     "tp-FUNC-02.json": {
+    |       "TP-001": 5,
+    |       "TP-002": 6,
+    |       "TP-003": 7,
+    |       "TP-004": 8,
+    |       "TP-005": 9,
+    |       "TP-006": 10,
+    |       "TP-007": 11,
+    |       "TP-008": 12,
+    |       "TP-009": 13,
+    |       "TP-010": 14,
+    |       "TP-011": 15,
+    |       "TP-012": 16,
+    |       "TP-013": 17,
+    |       "TP-014": 18,
+    |       "TP-015": 19,
+    |       "TP-016": 20
+    |     }
+    |   }
+    | }
+    | 
+  TOOL[read] status=completed
+    title: project-docs/前端详细设计文档.md
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/前端详细设计文档.md"}
+    output(11186 chars):
+    | <path>/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/前端详细设计文档.md</path>
+    | <type>file</type>
+    | <content>
+    | 1: # 项目风险管理·列表展示（FUNC-02）PC 网页原型 — 产品需求说明书
+    | 2: 
+    | 3: | 项 | 内容 |
+    | 4: | --- | --- |
+    | 5: | 功能编号 | FUNC-02（列表展示） |
+    | 6: | 所属模块 | MOD-01 风险管理（项目风险管理闭环建设） |
+    | 7: | 目标系统 | 一体化测试平台（SYS_NEBULA，业务名称"星云"） |
+    | 8: | 原型形态 | PC 网页原型（Vue 3.5 + Vue Router 4 + Vite 4，Mock 数据驱动） |
+    | 9: | 页面清单 | 风险列表页（homePage）、风险详情页（riskDetailPage） |
+    | 10: | 依据文档 | 《需求平台-产品需求说明书PRD-第二稿》第 3.2 节（三）、第 4.3 节、第 6 章 FUNC-02 及 FUNC-01/FUNC-03/FUNC-07/FUNC-10 关联定义 |
+    | 11: | 版本 / 日期 | V1.0 / 2026-10-20 |
+    | 12: 
+    | 13: ---
+    | 14: 
+    | 15: ## 1. 背景与目标
+    | 16: 
+    | 17: 当前测试过程中的项目风险分散登记、人工流转，"星云"侧缺少统一的风险列表、检索与详情跟踪入口。本原型承接 FUNC-02 列表展示能力，验证以下目标：
+    | 18: 
+    | 19: - **GOAL-03**：提供风险列表与检索能力，支持八项高级搜索与"全部 / 我创建的 / 待我审核的"快捷筛选。
+    | 20: - **GOAL-02（展示侧）**：详情页完整呈现审核链路，审核操作受控可见，操作后果通过二次确认明确告知。
+    | 21: - **GOAL-04（展示侧）**：列表与详情的状态、处理进展反映最新落库值（含雪狼回写 FUNC-10 与定时补同步 FUNC-11 之后的数据）。
+    | 22: 
+    | 23: ## 2. 范围界定
+    | 24: 
+    | 25: ### 2.1 本轮范围（2 个 PC 页面）
+    | 26: 
+    | 27: 1. **风险列表页（homePage，系统入口）**
+    | 28:    - 顶部快捷筛选 Tab：全部（默认）/ 我创建的 / 待我审核的；
+    | 29:    - 高级搜索区：八项固定条件 + 查询 / 重置按钮；
+    | 30:    - 列表表格：风险内容摘要、分类、级别、状态、处理人、审核人、创建时间、最近更新时间等列，支持部分列排序；
+    | 31:    - 分页控件；
+    | 32:    - 工具栏导出入口（FUNC-07 演示级）。
+    | 33: 2. **风险详情页（riskDetailPage）**
+    | 34:    - 基本信息区：风险内容、分类、来源、级别、处理人、审核人六项必填 + 附件预览 / 下载；
+    | 35:    - 状态与处理进展区：当前状态、处理状态、应对措施、实际影响（雪狼回写字段）；
+    | 36:    - 时间线区：创建、提交、审核、推送、回写、关闭等关键节点时间戳；
+    | 37:    - 操作区：仅当状态为"待审核"且当前用户具备测试管理人身份时显示"通过 / 拒绝"按钮，点击需二次确认弹窗并明确后果。
+    | 38: 
+    | 39: ### 2.2 本轮不做（排除项）
+    | 40: 
+    | 41: | 编号 | 排除内容 | 说明 |
+    | 42: | --- | --- | --- |
+    | 43: | EXCL-01 | 不新增工作台"审核"tab | 审核入口仅服务于本模块风险详情页 |
+    | 44: | EXCL-02 | 不做推送失败补偿界面 | 本期仅覆盖正常成功路径，不设计重试 / 手动重推 / 异常展示 |
+    | 45: | EXCL-03 | 不展开雪狼平台内部页面 | 雪狼仅作为回写数据来源，Mock 模拟其回写结果 |
+    | 46: | EXCL-04 | 不实
+    | ...[truncated 9186 chars]
+
+[03] assistant/qa_expert-test_case finish=tool-calls tok(total=44612,in=6829,out=151,rsn=0,cr=37632) dur=3.5s
+  TEXT (86 chars):
+    机验通过（ok=true，failures=0，warnings=0）。现在进行语义验。我需要回读 PRD docx 原文核对关键锚点。先读取 docx 标题树和关键段落。
+  TOOL[bash] status=completed
+    title: 读取 PRD docx FUNC-01 和 FUNC-02 关键段落
+    input: {"command": "python3 /home/harness/.config/opencode/skills/quality-check/scripts/docx_text.py /home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/产品需求说明书PRD.docx --range 571-601,613-641", "description": "读取 PRD docx FUNC-01 和 FUNC-02 关键段落"}
+    output(2351 chars):
+    | ## 业务流程
+    | P571 在风险表单中填写六项必填信息：风险内容、风险分类、风险来源、风险级别、处理人、审核人；按需上传附件（选填）。
+    | P572 系统对必填项执行完整性校验：缺失时提示具体缺失字段并阻止提交，用户补充后重新提交。
+    | P573 校验通过后系统保存风险记录，初始状态置为"待审核"，记录创建人、创建时间。
+    | P574 保存成功事件自动触发 FUNC-08 消息提醒，向指定测试管理人发送审核提醒。
+    | ## 业务规则
+    | P575 业务规则
+    | P576 BR-RISK-01 必填约束：风险内容、分类、来源、级别、处理人、审核人均必填，任一缺失不允许提交；附件为选填项（GOAL-01 / BRD 3.1）。
+    | P577 BR-RISK-02 初始状态：提交成功后风险状态唯一为"待审核"，不可直接进入其他状态。
+    | P578 BR-RISK-03 入口收敛：本功能仅提供项目风险管理模块内的统一新增入口；不新增工作台"审核"tab，也不汇总冒烟等其他待审核事项（EXCL-01）。
+    | P579 BR-RISK-04 字典依赖：分类、来源、级别等字段取值来自系统维护的字典，字典为空或不可用时应阻止提交并提示，不得由前端硬编码兜底。
+    | ## 业务对象
+    | P580 业务对象
+    | P581 对象
+    | P582 关键属性
+    | P583 说明
+    | P584 风险记录（主数据）
+    | P585 风险唯一标识、风险内容、分类、来源、级别、处理人、审核人、创建人、创建时间、当前状态
+    | P586 本次新建的核心对象；唯一标识用于后续审核、推送、回写和统计关联
+    | P587 风险附件
+    | P588 附件文件名、文件地址、上传时间
+    | P589 选填，依附于风险记录
+    | P590 字段字典
+    | P591 分类枚举、来源枚举、级别枚举
+    | P592 已有平台能力或随本模块建立，作为表单取值依据
+    | ## 业务界面
+    | P593 业务界面
+    | P594 Web 端项目风险管理模块：
+    | P595 入口：项目风险管理菜单下的"新增风险"按钮。
+    | P596 风险登记表单页：六项必填字段 + 附件上传区 + 提交/取消操作；必填字段缺失时的行内或全局错误提示。
+    | P597 提交成功反馈：提示语明确"已提交，等待审核"，并提供跳转列表查看的入口。
+    | ## 完成标准
+    | P598 完成标准
+    | P599 测试人员可在统一入口完成风险登记，必填项缺失时无法提交且能定位到缺失字段（BR-RISK-01）。
+    | P600 提交成功后风险记录存在且状态为"待审核"，可被 FUNC-08 和 FUNC-03 引用（BR-RISK-02）。
+    | P601 附件上传可选，无附件不影响提交成功。
+    | ## 业务规则
+    | P613 BR-LIST-01 默认视图："全部"视图是默认入口，必须按用户可见权限过滤，不可越权看到无权限风险（权限判定见 FUNC-09）。
+    | P614 BR-LIST-02 快捷筛选语义："我创建的"以创建人字段=当前用户为准；"待我审核的"以审核人字段=当前用户且状态为"待审核"为准；两者可与高级搜索叠加。
+    | P615 BR-LIST-03 高级搜索维度固定集：风险内容、分类、来源、级别、状态、处理人、审核人、创建时间共八项，不得随意增减核心维度。
+    | P616 BR-LIST-04 数据新鲜度：列表展示的状态、处理进展等字段必须来自本系统最新落库值（含回写和补同步），不允许缓存导致明显过期。
+    | P617 BR-LIST-05 只读约束：本功能仅负责查询、筛选和详情展示，不提供修改风险主数据的操作入口；编辑/复制/删除分别在 FUNC-04/FUNC-05/FUNC-06 定义。
+    | P618 BR-LIST-06 详情完整性：详情页必须展示六项必填信息 + 附件 + 当前状态 + 处理进展（处理状态、应对措施、实际影响）+ 关键时间戳。
+    | ## 业务对象
+    | P619 业务对象
+    | P620 对象
+    | P621 关键属性
+    | P622 说明
+    | P623 风险列表视图
+    | P624 视图类型（全部/我创建的/待我审核的）、搜索条件、分页参数、结果集
+    | P625 前端查询上下文
+    | P626 风险记录（展示投影）
+  
+    | ...[truncated 351 chars]
+
+[04] assistant/qa_expert-test_case finish=tool-calls tok(total=46269,in=1815,out=166,rsn=0,cr=44288) dur=5.9s
+  TEXT (85 chars):
+    已核对 PRD 原文段落。现在检查 xlsx 用例设计表中 TP 锚点引用的单元格内容，以及确认 TP 文件中 FUNC-01 TP-008 的锚点摘抄是否存在断句问题。
+  TOOL[bash] status=completed
+    title: 读取 xlsx 用例设计表 TP 锚点引用行
+    input: {"command": "python3 /home/harness/.config/opencode/skills/quality-check/scripts/xlsx_text.py /home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/风险管理用例设计-增加业务功能.xlsx --rows 用例设计 64-65,71,207-210,218,279,282-286,293", "description": "读取 xlsx 用例设计表 TP 锚点引用行"}
+    output(6923 chars):
+    | R64: A=F01360 | AA=测试团队 | AB=测试开发组 | AC=2026-08-10 | AD=2026-08-07 09:39:09 | AE=杨蓉 | AF=2026-08-07 09:39:09 | B=2026年下半年测试开发项目 | C=星云-ATS/8月版本 | D=风险上报专题菜单 | E=项目风险管理/风险新增 | F=风险管理/新增风险 | G=F01360_TC2376 | H=验证新增功能 | I=附件名称验证 - 上传含特殊字符的文件名 | J=附件：1 个文件名含特殊字符的 doc 文件 | K=1.进入风险管理页面 2.点击新增风险按钮 3.填写其他必填字段 4.上传文件名含特殊字符的附件 5.点击保存按钮 | L=风险成功创建，含特殊字符文件名的附件上传成功 | N=低 | O=杨蓉 | P=是 | Q=功能用例 | R=一体化测试平台 | S=系统测试 | U=RQ00017_AI00652 | Y=评审通过 | Z=项目管理部
+    | R65: A=F01360 | AA=测试团队 | AB=测试开发组 | AC=2026-08-10 | AD=2026-08-07 09:39:09 | AE=杨蓉 | AF=2026-08-07 09:39:09 | B=2026年下半年测试开发项目 | C=星云-ATS/8月版本 | D=风险上报专题菜单 | E=项目风险管理/风险新增 | F=风险管理/新增风险 | G=F01360_TC2375 | H=验证新增功能 | I=附件内容验证 - 上传 0KB 空文件 | J=附件：1 个 0KB 的 doc 文件 | K=1.进入风险管理页面 2.点击新增风险按钮 3.填写其他必填字段 4.上传 1 个 0KB 空 doc 文件 5.点击保 | L=系统提示文件不能为空或上传失败，保存失败 | N=低 | O=杨蓉 | P=是 | Q=功能用例 | R=一体化测试平台 | S=系统测试 | U=RQ00017_AI00651 | Y=评审通过 | Z=项目管理部
+    | R71: A=F01360 | AA=测试团队 | AB=测试开发组 | AC=2026-08-10 | AD=2026-08-07 09:39:09 | AE=杨蓉 | AF=2026-08-07 09:39:09 | B=2026年下半年测试开发项目 | C=星云-ATS/8月版本 | D=风险上报专题菜单 | E=项目风险管理/风险新增 | F=风险管理/新增风险 | G=F01360_TC2369 | H=验证新增功能 | I=附件上传数量边界测试 - 上传 5 个文件 | J=附件：5 个文件（doc、docx、png、gif、zip） | K=1.进入风险管理页面 2.点击新增风险按钮 3.填写风险内容为测试风险描述 4.选择风险分类为质量风险 5.选择风险来源 | L=风险成功创建，5 个附件全部上传成功，页面提示保存成功 | N=中 | O=杨蓉 | P=是 | Q=功能用例 | R=一体化测试平台 | S=系统测试 | U=RQ00017_AI00645 | Y=评审通过 | Z=项目管理部
+    | R207: A=F01360 | AA=测试团队 | AB=测试开发组 | AC=2026-08-10 | AD=2026-08-04 09:50:46 | AE=杨蓉 | AF=2026-08-07 15:44:25 | B=2026年下半年测试开发项目 | C=星云-ATS/8月版本 | D=风险上报专题菜单 | E=项目风险管理/风险新增 | F=风险管理/新增风险 | G=F01360_TC2107 | H=验证新增功能 | I=验证预计预计风险影文本域超长300字验证 | J=预计风险影响选择'成本超支'，文本输入'abc' | K=1. 进入风险新增页面 2. 填写其他必填字段 3. 预计风险影响勾选'成本超支' 4. 文本框输入'abc' 5. 点 | L=自动截取300保存，保存失败 | N=高 | O=杨蓉 | P=是 | Q=功能用例 | R=一体化测试平台 | S=系统测试 | U=RQ00017_AI00406 | Y=评审通过 | Z=项目管理部
+    | R208: A=F01360 | AA=测试团队 | AB=测试开发组 | AC=2026-08-10 | AD=2026-08-04 09:50:46 | AE=杨蓉 | AF=2026-08-04 09:50:46 | B=2026年下半年测试开发项目 | C=星云-ATS/8月版本 | D=风险上报专题菜单 | E=项目风险管理/风险新增 | F=风险管理/新
+    | ...[truncated 4923 chars]
+
+[05] assistant/qa_expert-test_case finish=tool-calls tok(total=50625,in=4282,out=263,rsn=0,cr=46080) dur=6.0s
+  TEXT (245 chars):
+    现在核对前端详设的关键行内容。我注意到 TP-FUNC-01 TP-003 引用了 `前端详细设计文档.md:182`，而 C-07 默认建议为「最长 500 字符、最短 1 字符」，但 TP-003 的用例展开重点写的是「风险内容最小长度 , 风险内容最大长度」，且备注引用的 xlsx#I293 说「300 字」。需要进一步核对。另外，TP-FUNC-02 TP-001 提到「导出按钮」但备注锚点中 PRD P634 原文未提及导出按钮——导出按钮来自前端详设。让我验证几个关键问题。
+  TOOL[read] status=completed
+    title: project-docs/前端详细设计文档.md
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/前端详细设计文档.md", "limit": 8, "offset": 78}
+    output(539 chars):
+    | <path>/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/前端详细设计文档.md</path>
+    | <type>file</type>
+    | <content>
+    | 78: | 创建时间 | 日期区间选择器 | 起止包含 |
+    | 79: 
+    | 80:    条件区右侧为"查询""重置"按钮；重置仅清空八项条件，不改变当前 Tab。
+    | 81: 4. **工具栏**：右侧"导出"按钮（演示级，见 4.3 节规则）；左侧显示当前结果集统计（共 N 条）。
+    | 82: 5. **列表表格**：列依次为——风险内容摘要（可点击）、分类、级别（颜色标签）、状态（颜色标签）、处理人、审核人、创建时间、最近更新时间、操作（"查看详情"）。支持按创建时间、最近更新时间、级别三列排序（升 / 降切换）。
+    | 83: 6. **分页控件**：页码、每页条数（10 / 20 / 50）、总条数、跳转。
+    | 84: 
+    | 85: **交互功能**
+    | 
+    | (Showing lines 78-85 of 272. Use offset=86 to continue.)
+    | </content>
+  TOOL[read] status=completed
+    title: project-docs/前端详细设计文档.md
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/前端详细设计文档.md", "limit": 5, "offset": 88}
+    output(448 chars):
+    | <path>/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/前端详细设计文档.md</path>
+    | <type>file</type>
+    | <content>
+    | 88: - 切换 Tab：重置分页至第 1 页，叠加八项高级条件后重新检索（BR-LIST-02）；
+    | 89: - 点击"查询"：按当前 Tab + 高级条件组合检索；
+    | 90: - 点击"重置"：清空八项条件并恢复默认排序，重新查询；
+    | 91: - 点击风险内容摘要或"查看详情"：跳转风险详情页；
+    | 92: - 点击"导出"：按当前 Tab + 筛选条件生成 Excel 文件并触发浏览器下载，导出内容与页面展示一致（演示级 Mock，不受异步 / 上限约束）；
+    | 
+    | (Showing lines 88-92 of 272. Use offset=93 to continue.)
+    | </content>
+
+[06] assistant/qa_expert-test_case finish=tool-calls tok(total=51515,in=953,out=386,rsn=0,cr=50176) dur=6.9s
+  TEXT (503 chars):
+    现在进行全面的语义验分析。我已完成机验（通过）和原文回读。根据 TP 域判据，逐维度检查：
+    
+    **颗粒度**：TP-002 和 TP-004 都涉及枚举字段——TP-002 含"分类下拉枚举取值, 来源下拉枚举取值, 级别下拉枚举取值"，TP-004 含"分类枚举取值验证, 来源枚举取值验证, 级别枚举取值验证"——这是同一逻辑两处出现，属功能级与场景级互斥/近似重复问题。
+    
+    **命名规范**：检查测试点名称是否含结果词、处理逻辑、具体值等。
+    
+    **澄清一致**：C-07 默认建议「最长 500 字符、最短 1 字符」，但 TP-003 用例展开重点未写死具体值（只写「风险内容最小长度, 风险内容最大长度」）——符合未答复不写死规则，但 C-07 已答复接受默认建议，应可作断言。xlsx#I293 提到 300 字与 C-07 的 500 字符冲突——但 C-05 以前端详设为准，C-07 也是澄清已答。这里 TP-003 备注同时引用了前端详设 content 字段（无长度定义）和 xlsx 300 字——存在澄清取值口径未统一的问题。
+    
+    让我再确认 TP-003 备注中引用的前端详设行：
+  TOOL[read] status=completed
+    title: project-docs/前端详细设计文档.md
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/前端详细设计文档.md", "limit": 3, "offset": 181}
+    output(364 chars):
+    | <path>/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/前端详细设计文档.md</path>
+    | <type>file</type>
+    | <content>
+    | 181: | id | string | 风险唯一标识（如 RSK-2026-0001），全生命周期稳定 |
+    | 182: | content | string | 风险内容（列表显示摘要，详情显示全文） |
+    | 183: | category | string | 分类，枚举见 6.2 |
+    | 
+    | (Showing lines 181-183 of 272. Use offset=184 to continue.)
+    | </content>
+
+[07] assistant/qa_expert-test_case finish=tool-calls tok(total=52394,in=717,out=733,rsn=0,cr=50944) dur=11.0s
+  TEXT (1068 chars):
+    现在我有了完整的语义验依据。让我系统性地分析各维度问题：
+    
+    **1. 颗粒度/功能级与场景级互斥**：TP-002 的用例展开重点含"分类下拉枚举取值, 来源下拉枚举取值, 级别下拉枚举取值"，TP-004 含"分类枚举取值验证, 来源枚举取值验证, 级别枚举取值验证"——同一枚举取值验证逻辑在两条 TP 中重复出现。TP-002 聚焦"控件类型与取值逻辑"，TP-004 聚焦"字典取值与空字典拦截"，但枚举取值验证在两条中均有展开重点，属近似重复。
+    
+    **2. 澄清一致**：
+    - C-07 默认建议「最长 500 字符、最短 1 字符」，TP-003 用例展开重点只写「风险内容最小长度, 风险内容最大长度」——C-07 已答复接受默认建议，取值可作断言，但展开重点未体现 500/1 的澄清结论。同时备注引用 xlsx#I293 "300 字"与 C-07 的 500 字符矛盾。
+    - C-10 默认建议「上限 5 个，0KB 拦截，20MB 上限，允许 doc/docx/xls/xlsx/png/gif/jpg/zip」，TP-006 用例展开重点写「附件数量上限, 附件大小限制, 附件格式约束」——C-10 已答复，取值可作断言但未在展开重点体现具体值。不过 test-point-workflow 规范说"不写死具体值、阈值"，所以这里不写死值是正确的。
+    
+    等等，让我重新审 test-point-workflow 的规则：C-07 已答复「最长 500 字符、最短 1 字符」，而 xlsx#I293 说 300 字——这是矛盾。C-07 答复接受默认建议（500 字符），但 TP-003 备注仍引用 xlsx#I293 的 300 字作为锚点，这就引入了与澄清结论矛盾的原文依据。
+    
+    **3. 命名规范**：检查 TP 名称——TP-002 "验证各字段控件类型与取值逻辑正确性"含"取值逻辑"属处理逻辑词。
+    
+    **4. 全集覆盖**：FUNC-02 列表展示的导出功能（前端详设行81-92）在前端详设中有明确定义，但 TP 中未见导出相关 TP——不过导出归 FUNC-07，FUNC-02 列表展示范围中导出是演示级入口，需检查是否属于 FUNC-02 范围。
+    
+    让我再核实 TP-FUNC-02 是否覆盖了详情页审核按钮渲染规则——TP-015 已覆盖。检查排序和分页是否完整——TP-007 排序、TP-008 分页均已覆盖。
+    
+    现在检查 TP-003 的核心问题——C-07 vs xlsx 矛盾：
+  TOOL[read] status=completed
+    title: session-20261130-152307/state/clarifications.md
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/state/clarifications.md", "limit": 2, "offset": 11}
+    output(463 chars):
+    | <path>/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/state/clarifications.md</path>
+    | <type>file</type>
+    | <content>
+    | 11: | C-07 | Q-M-R1-D1 | 风险内容字段长度/类型/字符约束未定义 | FUNC-01 字段校验测试维度 | 最长 500 字符、最短 1 字符，允许中英文及特殊字符 | 接受默认建议 | 已答复 |
+    | 12: | C-08 | Q-M-R1-D2 | 分类/来源/级别枚举值清单 PRD 未给出 | FUNC-01 枚举字段测试维度 | 分类五项/来源五项/级别三项单选，字典空时阻止提交 | 接受默认建议 | 已答复 |
+    | 
+    | (Showing lines 11-12 of 17. Use offset=13 to continue.)
+    | </content>
+
+[08] assistant/qa_expert-test_case finish=tool-calls tok(total=54327,in=1157,out=1714,rsn=0,cr=51456) dur=19.2s
+  TEXT (487 chars):
+    现在分析全面完成。关键发现：
+    
+    1. **TP-003 澄清一致问题**：C-07 答复「最长 500 字符、最短 1 字符」，但 TP-003 备注引用 `xlsx:用例设计#I293 => "新增风险 - 风险内容达到最大长度 300 字"`，该锚点中的"300 字"与 C-07 澄清结论 500 字符矛盾。C-07 明确以澄清建议为准，不应再引用与澄清结论矛盾的旧用例设计表数据作为依据。
+    
+    2. **TP-002 与 TP-004 近似重复**：TP-002 用例展开重点含"分类下拉枚举取值, 来源下拉枚举取值, 级别下拉枚举取值"，TP-004 含"分类枚举取值验证, 来源枚举取值验证, 级别枚举取值验证"——同一枚举取值验证在两条 TP 中重复。
+    
+    3. **TP-002 命名规范**：测试点名称"验证各字段控件类型与取值逻辑正确性"含"取值逻辑"，属处理逻辑词。
+    
+    4. **排序问题**：FUNC-01 TP 中 TP-007（异常与错误处理）在 TP-008（功能正确性正向主流程）之前——按排序规则正向应在核心逻辑之前，异常在后。
+    
+    现在写报告：
+  TOOL[write] status=completed
+    title: session-20261130-152307/output/reports/qa-tp-B01.md
+    input: {"content": "## TP-B01-R1\n\n**检查范围**：B01 批次，FUNC-01 新增风险、FUNC-02 列表展示；tp-FUNC-01.json（13 条 TP）、tp-FUNC-02.json（16 条 TP）\n\n### 问题清单\n| 问题编号 | 分级 | 条目 | 问题描述 | 证据锚点 | 建议 |\n| --- | --- | --- | --- | --- | --- |\n| Q-TP-B01-R1-01 | 重大 | tp-FUNC-01.json TP-003 | 澄清依据与备注锚点矛盾：C-07 答复为「最长 500 字符、最短 1 字符」，但备注引用 xlsx#I293「风险内容达到最大长度 300 字」，300 字与 500 字符口径冲突，引用了与澄清结论矛盾的旧用例设计表数据作为依据 | 澄清台账 C-07 => \"最长 500 字符、最短 1 字符\" ;; 风险管理用例设计-增加业务功能.xlsx:用例设计#I293 => \"新增风险 - 风险内容达到最大长度 300 字\" | 移除 xlsx#I293 锚点，或改用
+    output(24 chars):
+    | Wrote file successfully.
+  PATCH files=['/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/output/reports/qa-tp-B01.md']
+
+[09] assistant/qa_expert-test_case finish=stop tok(total=54795,in=1858,out=457,rsn=0,cr=52480) dur=6.2s
+  TEXT (779 chars):
+    报告已写入。回报结论：
+    
+    ---
+    
+    **TP-B01-R1 质检结论**
+    
+    - **轮次**：R1
+    - **机验**：`machine_ok = true`，`failures = 0`，`warnings = 0`
+    - **阻塞项**：0
+    - **重大问题**：3 条
+      - `Q-TP-B01-R1-01`（重大）：tp-FUNC-01.json TP-003 澄清依据与备注锚点矛盾——C-07 答复「最长 500 字符、最短 1 字符」，但备注引用 xlsx#I293「300 字」与澄清结论冲突。建议移除矛盾锚点。
+      - `Q-TP-B01-R1-02`（重大）：tp-FUNC-01.json TP-002 与 TP-004 枚举取值验证近似重复——同一枚举取值验证逻辑在两条 TP 用例展开重点中重复出现。建议 TP-002 移除三项枚举取值，统一归入 TP-004。
+      - `Q-TP-B01-R1-03`（重大）：tp-FUNC-01.json TP-002 测试点名称含处理逻辑词「取值逻辑」。建议改为「验证各字段控件类型正确性」。
+    - **一般问题**：1 条
+      - `Q-TP-B01-R1-04`（一般）：tp-FUNC-01.json TP-007（异常）排在 TP-008（正向）之前，排序不当。
+    - **收敛判定**：N（阻塞 0 / 重大 3 / 一般 1）
+    - **复检范围**：B01 批次 FUNC-01（13 条）、FUNC-02（16 条）全部 TP 条目
+    - **覆盖检查**：圈定小类每个至少 1 条 TP，FUNC-01/FUNC-02 叶子功能点均有 TP 覆盖，无范围外条目
+    - **warnings 处置**：无 warnings
+    - **三类问题计数**：阻塞 0 / 重大 3 / 一般 1
+
+[10] user/qa_expert-test_case finish=- tok(total=0,in=0,out=0,rsn=0,cr=0) dur=0.0s
+  TEXT (1356 chars):
+    你是 QA 专家，执行 TP 质检 R2 复检任务。
+    
+    ## 任务类型
+    TP 质检（R2 复检）
+    
+    ## 任务目标
+    对 B01 批次 TP 修复 R1 后的测试点文件进行增量复检，确认 Q-TP-B01-R1-01~04 四条问题已修复并收敛。
+    
+    ## 批号
+    B01
+    
+    ## 被检轮次对应的 repair-log 小节名
+    `## TP-B01-R1`
+    
+    ## 最少需读取路径
+    1. `/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/output/tp/tp-FUNC-01.json` — 修复后的 TP 文件
+    2. `/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/output/tp/tp-FUNC-02.json` — 同批 TP 文件
+    3. `/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/state/clarifications.md` — 澄清台账
+    4. `/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/scope/resources-index.md` — 内容索引
+    5. `/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/产品需求说明书PRD.docx` — PRD 原文
+    6. `/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/风险管理用例设计-增加业务功能.xlsx` — 用例设计表
+    7. `/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/前端详细设计文档.md` — 前端详设
+    
+    ## 产出目标路径
+    更新 `/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/output/reports/qa-tp-B01.md`
+    
+    ## 回报要求
+    回报须含问题清单（编号、分级、问题描述、修复建议）、收敛判定、阻塞项数量。
+
+[11] assistant/qa_expert-test_case finish=tool-calls tok(total=55520,in=1093,out=155,rsn=0,cr=54272) dur=4.3s
+  TEXT (40 chars):
+    我将执行 R2 复检。首先并行读取修复后的 TP 文件和 repair-log。
+  TOOL[read] status=completed
+    title: session-20261130-152307/output/tp/tp-FUNC-01.json
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/output/tp/tp-FUNC-01.json"}
+    output(4428 chars):
+    | <path>/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/output/tp/tp-FUNC-01.json</path>
+    | <type>file</type>
+    | <content>
+    | 1: {
+    | 2:   "name": "F01-TP",
+    | 3:   "headers": ["AI测试点编号", "系统功能", "测试点", "类型", "测试维度", "所属小类", "用例展开重点", "依据类型", "备注"],
+    | 4:   "rows": [
+    | 5:     ["TP-001", "F01 新增风险", "验证新增风险界面展示正确性", "功能级", "界面与体验（UI/UX）", "布局与适配", "表单页布局 , 六项必填字段控件可见 , 附件上传区可见 , 提交与取消按钮可见", "原文依据", "产品需求说明书PRD.docx:P596#业务界面 => \"风险登记表单页：六项必填字段 + 附件上传区 + 提交/取消操作；必填字段缺失时的行内或全局错误提示。\""],
+    | 6:     ["TP-002", "F01 新增风险", "验证各字段控件类型正确性", "功能级", "基础功能", "字段校验", "风险内容文本域控件 , 分类下拉控件 , 来源下拉控件 , 级别下拉控件 , 处理人下拉人员选择 , 审核人自动回显不可改", "原文依据", "产品需求说明书PRD.docx:P571#业务流程 => \"在风险表单中填写六项必填信息：风险内容、风险分类、风险来源、风险级别、处理人、审核人；按需上传附件（选填）。\" ;; 产品需求说明书PRD.docx:P591#业务对象 => \"分类枚举、来源枚举、级别枚举\""],
+    | 7:     ["TP-003", "F01 新增风险", "验证风险内容输入域长度与字符约束", "功能级", "基础功能", "字段校验", "风险内容最小长度 , 风险内容最大长度 , 风险内容特殊字符处理 , 风险内容换行符与空格处理", "澄清依据(C-07)", "前端详细设计文档.md:182 => \"| content | string | 风险内容（列表显示摘要，详情显示全文） |\" ;; 风险管理用例设计-增加业务功能.xlsx:用例设计#I283 => \"新增风险 - 风险内容包含特殊字符处理\""],
+    | 8:     ["TP-004", "F01 新增风险", "验证枚举字段字典取值与空字典拦截", "功能级", "基础功能", "字段校验", "分类枚举取值验证 , 来源枚举取值验证 , 级别枚举取值验证 , 字典为空时阻止提交", "澄清依据(C-08)", "产品需求说明书PRD.docx:P579#业务规则 => \"BR-RISK-04 字典依赖：分类、来源、级别等字段取值来自系统维护的字典，字典为空或不可用时应阻止提交并提示，不得由前端硬编码兜底。\" ;; 前端详细设计文档.md:209 => \"| 分类 | 技术风险 / 需求风险 / 进度风险 / 资源风险 / 外部依赖风险 |\" ;; 前端详细设计文档.md:210 => \"| 来源 | 测试发现 / 代码评审 / 线上问题 / 项目例会 / 人工上报 |\" ;; 前端详细设计文档.md:211 => \"| 级别 | high=高（红色）/ medium=中（橙色）/ low=低（绿色） |\""],
+    | 9:     ["TP-005", "F01 新增风险", "验证处理人选择范围与审核人回显规则", "功能级", "基础功能", "字段校验", "处理人可选范围限定项目成员 , 审核人自动回显不可编辑 , 处理人与审核人不可同一人", "澄清依据(C-09)", "风险管理用例设计-增加业务功能.xlsx:用例设计#I218 => \"验证审核人字段自动回显正确性\" ;; 风险管理用例设计-增加业务功能.xlsx:用例设计#I286 => \"新增风险 - 处理人可选范围为当前项目成员\""],
+    | 10:     ["TP-006", "F01 新增风险", "验证附件上传选填与约束", "功能级", "基础功能", "字段校验", "附件非必填验证 , 附件数量上限 , 附件大小限制 , 附件格式约束 , 0KB空文件拦截 , 特殊字符文件名", "澄清依据(C-10)", "产
+    | ...[truncated 2428 chars]
+  TOOL[read] status=completed
+    title: session-20261130-152307/output/tp/tp-FUNC-02.json
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/output/tp/tp-FUNC-02.json"}
+    output(6401 chars):
+    | <path>/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/output/tp/tp-FUNC-02.json</path>
+    | <type>file</type>
+    | <content>
+    | 1: {
+    | 2:   "name": "F02-TP",
+    | 3:   "headers": ["AI测试点编号", "系统功能", "测试点", "类型", "测试维度", "所属小类", "用例展开重点", "依据类型", "备注"],
+    | 4:   "rows": [
+    | 5:     ["TP-001", "F02 列表展示", "验证风险列表页展示正确性", "功能级", "界面与体验（UI/UX）", "布局与适配", "快捷筛选Tab布局 , 高级搜索区八项条件控件 , 列表表格列字段 , 分页控件 , 导出按钮 , 结果集统计", "原文依据", "产品需求说明书PRD.docx:P634#业务界面 => \"列表页布局：顶部快捷筛选 Tab（全部/我创建的/待我审核的）；高级搜索区（八项条件控件 + 查询/重置）；列表表格（风险内容摘要、分类、级别、状态、处理人、审核人、创建时间、最近更新时间等列，支持部分列排序）；分页控件。\" ;; 前端详细设计文档.md:66 => \"2. **快捷筛选 Tab 区**：三个 Tab——全部（默认选中）/ 我创建的 / 待我审核的，各 Tab 带符合当前视角的数量徽标。\""],
+    | 6:     ["TP-002", "F02 列表展示", "验证列表默认加载全部视图与权限过滤", "功能级", "基础功能", "业务规则", "默认加载全部视图第1页 , 按用户可见权限过滤 , 无权风险不出现 , 不同角色可见范围差异", "原文依据", "产品需求说明书PRD.docx:P613#业务规则 => \"BR-LIST-01 默认视图：\" ;; 产品需求说明书PRD.docx:P613#业务规则 => \"视图是默认入口，必须按用户可见权限过滤，不可越权看到无权限风险（权限判定见 FUNC-09）。\" ;; 产品需求说明书PRD.docx:P607#业务流程 => \"默认加载\" ;; 产品需求说明书PRD.docx:P607#业务流程 => \"视图：按当前用户的可见权限返回可访问的风险记录，分页展示。\""],
+    | 7:     ["TP-003", "F02 列表展示", "验证快捷筛选语义与切换正确性", "功能级", "基础功能", "功能正确性", "我创建的仅显示当前用户创建 , 待我审核的仅显示审核人为当前用户且待审核 , 切换Tab重置分页至第1页 , Tab数量徽标正确 , Tab高亮状态", "原文依据", "产品需求说明书PRD.docx:P614#业务规则 => \"BR-LIST-02 快捷筛选语义：\" ;; 产品需求说明书PRD.docx:P614#业务规则 => \"以创建人字段=当前用户为准；\" ;; 产品需求说明书PRD.docx:P614#业务规则 => \"以审核人字段=当前用户且状态为\" ;; 产品需求说明书PRD.docx:P614#业务规则 => \"为准；两者可与高级搜索叠加。\" ;; 前端详细设计文档.md:53 => \"| 测试人员（tester） | 普通用户 | \"我创建的\"= 创建人为当前用户；无审核按钮；\"待我审核的\"Tab 数据为空 |\" ;; 前端详细设计文档.md:54 => \"| 测试管理人（manager） | 审核职责用户 | \"待我审核的\"= 审核人为当前用户且状态为待审核；对待审核风险可见\"通过 / 拒绝\"按钮 |\""],
+    | 8:     ["TP-004", "F02 列表展示", "验证八项高级搜索独立与组合查询", "功能级", "基础功能", "功能正确性", "风险内容模糊匹配 , 分类精确筛选 , 来源精确筛选 , 级别精确筛选 , 状态精确筛选 , 处理人精确筛选 , 审核人精确筛选 , 创建时间区间筛选 , 多条件组合查询", "原文依据", "产品需求说明书PRD.docx:P615#业务规则 => \"BR-LIST-03 高级搜索维度固定集：风险内容、分类、来源、级别、状态、处理人、审核人、创建时间共八项，不得随意增减核心维度。\" ;; 产品需求说明书PRD.docx:P609#业务流程 =>
+    | ...[truncated 4401 chars]
+  TOOL[glob] status=completed
+    input: {"pattern": "**/session-20261130-152307/state/repair-log.md"}
+    output(127 chars):
+    | /home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/state/repair-log.md
+
+[12] assistant/qa_expert-test_case finish=tool-calls tok(total=61614,in=6268,out=50,rsn=0,cr=55296) dur=2.8s
+  TOOL[read] status=completed
+    title: session-20261130-152307/state/repair-log.md
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/state/repair-log.md"}
+    output(1975 chars):
+    | <path>/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/state/repair-log.md</path>
+    | <type>file</type>
+    | <content>
+    | 1: # 修复日志
+    | 2: 
+    | 3: ## 材料R1
+    | 4: 
+    | 5: ### Q-M-R1-01 用例设计 Sheet FUNC-01 新增风险用例收录区间不完整
+    | 6: - 问题编号：Q-M-R1-01
+    | 7: - 分级：阻塞
+    | 8: - 修复动作：标题修正为"新增风险编号边界与字段用例（R279-R293）"，锚点新增 F279 证明归属，概要删除错误描述，区间修正为 R279-R293
+    | 9: - 牵动条目：resources-index.md 用例设计 Sheet 新增风险权限与边界条目
+    | 10: - 改动行号：resources-index.md:71-73
+    | 11: 
+    | 12: ### Q-M-R1-02 Sheet1 功能交叉矩阵条目锚点与概要不匹配
+    | 13: - 问题编号：Q-M-R1-02
+    | 14: - 分级：阻塞
+    | 15: - 修复动作：锚点新增 F8、A10、F10 精准锚点，概要修正 R8 为查看风险详情入口、R10 为列表展示对应 FUNC-02
+    | 16: - 牵动条目：resources-index.md Sheet1 功能交叉矩阵条目
+    | 17: - 改动行号：resources-index.md:91-93
+    | 18: 
+    | 19: ### Q-M-R1-03 PRD 5.1 表外复用与未纳入说明未被索引收录
+    | 20: - 问题编号：Q-M-R1-03
+    | 21: - 分级：阻塞
+    | 22: - 修复动作：新增 5.1 表外复用与未纳入说明章节，含 16 个锚点，覆盖完全复用说明、新旧编号映射表、未纳入事项
+    | 23: - 牵动条目：resources-index.md 新增 5.1 表外复用与未纳入说明章节
+    | 24: - 改动行号：resources-index.md:17-19
+    | 25: - 机验证据：machine_ok=true，failures=0，warnings=0，检查锚点数 102 全部通过
+    | 26: 
+    | 27: ## TP-B01-R1
+    | 28: 
+    | 29: ### Q-TP-B01-R1-01 TP-003 澄清依据与备注锚点矛盾
+    | 30: - 问题编号：Q-TP-B01-R1-01
+    | 31: - 分级：重大
+    | 32: - 修复动作：备注移除矛盾锚点 xlsx#I293（300 字与 C-07 答复"最长 500 字符"冲突），保留前端详设:182 与 xlsx#I283
+    | 33: - 牵动条目：tp-FUNC-01.json TP-003
+    | 34: - 改动行号：tp-FUNC-01.json:7
+    | 35: 
+    | 36: ### Q-TP-B01-R1-02 TP-002 与 TP-004 枚举取值验证近似重复
+    | 37: - 问题编号：Q-TP-B01-R1-02
+    | 38: - 分级：重大
+    | 39: - 修复动作：TP-002 用例展开重点移除三项枚举取值，改为聚焦控件类型；备注移除 P579#业务规则锚点（已由 TP-004 承载）
+    | 40: - 牵动条目：tp-FUNC-01.json TP-002
+    | 41: - 改动行号：tp-FUNC-01.json:6
+    | 42: 
+    | 43: ### Q-TP-B01-R1-03 TP-002 测试点名称含处理逻辑词
+    | 44: - 问题编号：Q-TP-B01-R1-03
+    | 45: - 分级：重大
+    | 46: - 修复动作：测试点名称由"验证各字段控件类型与取值逻辑正确性"改为"验证各字段控件类型正确性"
+    | 47: - 牵动条目：tp-FUNC-01.json TP-002
+    | 48: - 改动行号：tp-FUNC-01.json:6
+    | 49: 
+    | 50: ### Q-TP-B01-R1-04 TP-
+
+[13] assistant/qa_expert-test_case finish=tool-calls tok(total=63682,in=1292,out=950,rsn=0,cr=61440) dur=12.0s
+  TEXT (1498 chars):
+    已读取 repair-log。现在核对修复方机验证据和四条问题修复情况，并回读改动条目。
+    
+    **修复方机验证据核对**：
+    - repair-log `## TP-B01-R1` 小节最后一条 Q-TP-B01-R1-04 提供了机验证据：`machine_ok=true，failures=0，warnings=0，检查项数 81，tp_rows=29`。四条问题均有修复动作、牵动条目、改动行号记录。证据齐全。
+    
+    **逐条复检**：
+    
+    **Q-TP-B01-R1-01**（TP-003 澄清依据与备注锚点矛盾）：
+    - 修复动作：备注移除 xlsx#I293（300 字），保留前端详设:182 与 xlsx#I283。
+    - 回读 tp-FUNC-01.json:7（TP-003）：备注现为 `前端详细设计文档.md:182 => "..." ;; 风险管理用例设计-增加业务功能.xlsx:用例设计#I283 => "新增风险 - 风险内容包含特殊字符处理"`。xlsx#I293 已移除，不再有 300 字与 C-07 的 500 字符矛盾。**已修复**。
+    
+    **Q-TP-B01-R1-02**（TP-002 与 TP-004 枚举取值近似重复）：
+    - 修复动作：TP-002 用例展开重点移除三项枚举取值，改为聚焦控件类型；备注移除 P579 锚点。
+    - 回读 tp-FUNC-01.json:6（TP-002）：用例展开重点现为 `风险内容文本域控件 , 分类下拉控件 , 来源下拉控件 , 级别下拉控件 , 处理人下拉人员选择 , 审核人自动回显不可改`——三项枚举取值已移除，改为控件类型描述。备注现为 `P571#业务流程 => "..." ;; P591#业务对象 => "分类枚举、来源枚举、级别枚举"`——P579 已移除。TP-004 仍保留枚举取值验证。**已修复**。
+    
+    **Q-TP-B01-R1-03**（TP-002 测试点名称含处理逻辑词）：
+    - 修复动作：名称改为「验证各字段控件类型正确性」。
+    - 回读 tp-FUNC-01.json:6（TP-002）：测试点现为 `验证各字段控件类型正确性`——"取值逻辑"已移除。**已修复**。
+    
+    **Q-TP-B01-R1-04**（TP-007 排序不当）：
+    - 修复动作：交换 TP-008（正向）与 TP-007（异常）物理行顺序。
+    - 回读 tp-FUNC-01.json:11-12：第 11 行为 TP-008（功能正确性，正向主流程），第 12 行为 TP-007（异常与错误处理）。正向排在异常之前。编号未变（TP-007/TP-008 保持原编号），仅物理行顺序调整。**已修复**。
+    
+    **本轮新增或改动条目检查**：
+    - tp-FUNC-01.json 改动行：第 6 行（TP-002）、第 7 行（TP-003）、第 11-12 行（TP-007/TP-008 交换）。其余条目无变化。
+    - tp-FUNC-02.json：未改动，不重复检查。
+    - TP-002 改名后名称"验证各字段控件类型正确性"符合命名规范，无结果词、处理逻辑、具体值、并列双结果。
+    - TP-002 用例展开重点改为控件类型后与 TP-004 无重复。
+    - TP-003 备注 xlsx#I283 内容经 R1 已核实为"新增风险 - 风险内容包含特殊字符处理"，与展开重点"风险内容特殊字符处理"一致。
+    - TP-007/TP-008 编号保持稳定，物理行顺序正确（正向 → 异常）。
+    
+    现在追加报告：
+  TOOL[read] status=completed
+    title: session-20261130-152307/output/reports/qa-tp-B01.md
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/output/reports/qa-tp-B01.md"}
+    output(2519 chars):
+    | <path>/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/output/reports/qa-tp-B01.md</path>
+    | <type>file</type>
+    | <content>
+    | 1: ## TP-B01-R1
+    | 2: 
+    | 3: **检查范围**：B01 批次，FUNC-01 新增风险、FUNC-02 列表展示；tp-FUNC-01.json（13 条 TP）、tp-FUNC-02.json（16 条 TP）
+    | 4: 
+    | 5: ### 问题清单
+    | 6: | 问题编号 | 分级 | 条目 | 问题描述 | 证据锚点 | 建议 |
+    | 7: | --- | --- | --- | --- | --- | --- |
+    | 8: | Q-TP-B01-R1-01 | 重大 | tp-FUNC-01.json TP-003 | 澄清依据与备注锚点矛盾：C-07 答复为「最长 500 字符、最短 1 字符」，但备注引用 xlsx#I293「风险内容达到最大长度 300 字」，300 字与 500 字符口径冲突，引用了与澄清结论矛盾的旧用例设计表数据作为依据 | 澄清台账 C-07 => "最长 500 字符、最短 1 字符" ;; 风险管理用例设计-增加业务功能.xlsx:用例设计#I293 => "新增风险 - 风险内容达到最大长度 300 字" | 移除 xlsx#I293 锚点，或改用 C-07 澄清口径一致的依据；C-07 已答复，用例展开重点可按 500/1 作断言 |
+    | 9: | Q-TP-B01-R1-02 | 重大 | tp-FUNC-01.json TP-002 | 枚举取值验证与 TP-004 近似重复：TP-002 用例展开重点含「分类下拉枚举取值, 来源下拉枚举取值, 级别下拉枚举取值」，TP-004 用例展开重点含「分类枚举取值验证, 来源枚举取值验证, 级别枚举取值验证」，同一枚举取值验证逻辑在两条 TP 中重复出现 | tp-FUNC-01.json TP-002 第6行 用例展开重点 => "分类下拉枚举取值 , 来源下拉枚举取值 , 级别下拉枚举取值" ;; tp-FUNC-01.json TP-004 第8行 用例展开重点 => "分类枚举取值验证 , 来源枚举取值验证 , 级别枚举取值验证" | TP-002 聚焦控件类型（下拉、人员选择、自动回显），将枚举取值验证统一归入 TP-004 字典取值与空字典拦截；从 TP-002 用例展开重点中移除三项枚举取值 |
+    | 10: | Q-TP-B01-R1-03 | 重大 | tp-FUNC-01.json TP-002 | 测试点名称含处理逻辑词：「验证各字段控件类型与取值逻辑正确性」中「取值逻辑」为处理逻辑描述，违反命名规范 | tp-FUNC-01.json TP-002 第6行 测试点 => "验证各字段控件类型与取值逻辑正确性" | 改为「验证各字段控件类型正确性」，移除「与取值逻辑」 |
+    | 11: | Q-TP-B01-R1-04 | 一般 | tp-FUNC-01.json TP-007 | 排序不当：TP-007（异常与错误处理）排在 TP-008（功能正确性-正向主流程）之前，按排序规则正向应在核心逻辑与异常之前 | tp-FUNC-01.json 第11-12行 TP-007 => "异常与错误处理" ;; TP-008 => "功能正确性" | 将 TP-008 正向主流程移至 TP-007 异常拦截之前，不影响正确性与编号稳定性 |
+    | 12: 
+    | 13: ### 新增条目检查
+    | 14: 
+    | 15: 本轮为 R1，全部条目均为新增，已逐条检查颗粒度、命名、互斥、臆造、澄清一致、全集覆盖、范围一致与排序。
+    | 16: 
+    | 17: - **颗粒度**：FUNC-01 TP-002 与 TP-004 存在枚举取值近似重复（Q-02），其余 TP 颗粒度适当，无过粗过细。
+    | 18: - **命名规范**：TP-002 名称含处理逻辑词（Q-03），其余 TP 名称符合规范，无结果词、具体值、并列双结果。
+    | 19: - **功能级与场景级互斥**：TP-002/TP-004 枚举取值重复（Q-02）；FUNC-02 仅有 TP-016 一条场景级，无与功能级重复。
+  
+    | ...[truncated 519 chars]
+
+[14] assistant/qa_expert-test_case finish=tool-calls tok(total=66093,in=2450,out=923,rsn=0,cr=62720) dur=11.9s
+  TOOL[edit] status=completed
+    title: session-20261130-152307/output/reports/qa-tp-B01.md
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/output/reports/qa-tp-B01.md", "newString": "### 收敛判定\n\n阻塞 0 / 重大 3 / 一般 1；收敛判定 N；存在 3 条重大问题需修复后复检。\n\n## TP-B01-R2\n\n**检查范围**：B01 批次 R1 修复后增量复检；tp-FUNC-01.json 改动条目 TP-002、TP-003、TP-007/TP-008；tp-FUNC-02.json 无改动\n\n### 对照表复检\n| 问题编号 | 复检结果 | 核对说明 |\n| --- | --- | --- |\n| Q-TP-B01-R1-01 | 已关闭 | repair-log 记录修复动作：备注移除 xlsx#I293。回读 tp-FUNC-01.json:7（TP-003），备注现为 `前端详细设计文档.md
+    output(26 chars):
+    | Edit applied successfully.
+  PATCH files=['/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/output/reports/qa-tp-B01.md']
+
+[15] assistant/qa_expert-test_case finish=stop tok(total=66537,in=1079,out=434,rsn=0,cr=65024) dur=10.4s
+  TEXT (743 chars):
+    报告已更新。回报结论：
+    
+    ---
+    
+    **TP-B01-R2 复检结论**
+    
+    - **轮次**：R2（复检）
+    - **修复方机验证据**：齐全（repair-log `## TP-B01-R1` 小节提供 `machine_ok=true，failures=0，warnings=0，检查项数 81，tp_rows=29`），四条问题均有修复动作、牵动条目、改动行号记录
+    - **阻塞项**：0
+    - **重大问题**：0
+    - **一般问题**：0
+    - **收敛判定**：Y
+    
+    **四条旧问题复检结果**：
+    
+    | 编号 | 分级 | 复检结果 | 说明 |
+    |---|---|---|---|
+    | Q-TP-B01-R1-01 | 重大 | 已关闭 | TP-003 备注已移除 xlsx#I293（300 字），不再与 C-07 答复（500 字符）矛盾 |
+    | Q-TP-B01-R1-02 | 重大 | 已关闭 | TP-002 用例展开重点已移除三项枚举取值，改为控件类型描述；备注 P579 已移除，与 TP-004 无重复 |
+    | Q-TP-B01-R1-03 | 重大 | 已关闭 | TP-002 名称已改为「验证各字段控件类型正确性」，"取值逻辑"已移除 |
+    | Q-TP-B01-R1-04 | 一般 | 已关闭 | TP-008（正向）与 TP-007（异常）物理行顺序已交换，正向在前，编号稳定 |
+    
+    **改动条目检查**：TP-002、TP-003、TP-007/TP-008 四条改动条目已逐条复核，命名合规、无重复、锚点有效、排序正确，无新增问题。tp-FUNC-02.json 无改动未重复检查。
+    
+    **三类问题计数**：阻塞 0 / 重大 0 / 一般 0

@@ -1,0 +1,156 @@
+[
+  {
+    "sid": "aesbcFYlZKuw",
+    "title": "TC质检-B01-R1 (@qa_expert-te",
+    "seg": 1,
+    "task": "你是 QA 专家，执行 TC 质检任务。",
+    "steps": 6,
+    "total": 381525,
+    "out": 5696,
+    "ctx_peak": 94785,
+    "has_reuse_phrase": false
+  },
+  {
+    "sid": "aesbcFYlZKuw",
+    "title": "TC质检-B01-R1 (@qa_expert-te",
+    "seg": 2,
+    "task": "你是 QA 专家，执行 TC 质检 R2 复检任务。",
+    "steps": 5,
+    "total": 495923,
+    "out": 2387,
+    "ctx_peak": 102967,
+    "has_reuse_phrase": false
+  },
+  {
+    "sid": "RRPsnvgyyDMr",
+    "title": "TC生成-B01批次 (@test_expert-t",
+    "seg": 1,
+    "task": "你是测试专家，执行测试用例（TC）生成任务。",
+    "steps": 51,
+    "total": 5738695,
+    "out": 46671,
+    "ctx_peak": 136211,
+    "has_reuse_phrase": false
+  },
+  {
+    "sid": "RRPsnvgyyDMr",
+    "title": "TC生成-B01批次 (@test_expert-t",
+    "seg": 2,
+    "task": "你是测试专家，执行 TC 修复任务。",
+    "steps": 5,
+    "total": 790586,
+    "out": 2917,
+    "ctx_peak": 166595,
+    "has_reuse_phrase": false
+  },
+  {
+    "sid": "kylHtwavZxui",
+    "title": "TP质检-B01-R1 (@qa_expert-te",
+    "seg": 1,
+    "task": "你是 QA 专家，执行 TP 质检任务。",
+    "steps": 9,
+    "total": 408469,
+    "out": 4417,
+    "ctx_peak": 54795,
+    "has_reuse_phrase": false
+  },
+  {
+    "sid": "kylHtwavZxui",
+    "title": "TP质检-B01-R1 (@qa_expert-te",
+    "seg": 2,
+    "task": "你是 QA 专家，执行 TP 质检 R2 复检任务。",
+    "steps": 5,
+    "total": 313446,
+    "out": 2512,
+    "ctx_peak": 66537,
+    "has_reuse_phrase": false
+  },
+  {
+    "sid": "n0a3uZfb5PJC",
+    "title": "TP生成-B01批次 (@test_expert-t",
+    "seg": 1,
+    "task": "你是测试专家，执行测试点（TP）生成任务。",
+    "steps": 39,
+    "total": 3786839,
+    "out": 22579,
+    "ctx_peak": 118213,
+    "has_reuse_phrase": false
+  },
+  {
+    "sid": "n0a3uZfb5PJC",
+    "title": "TP生成-B01批次 (@test_expert-t",
+    "seg": 2,
+    "task": "你是测试专家，执行 TP 修复任务。",
+    "steps": 5,
+    "total": 699313,
+    "out": 3329,
+    "ctx_peak": 146109,
+    "has_reuse_phrase": false
+  },
+  {
+    "sid": "Mu2cy7YZeUxs",
+    "title": "索引修复-R1索引遗漏 (@material_exp",
+    "seg": 1,
+    "task": "你是资料专家，执行索引修复任务。",
+    "steps": 11,
+    "total": 374188,
+    "out": 5088,
+    "ctx_peak": 41425,
+    "has_reuse_phrase": false
+  },
+  {
+    "sid": "GAAGJEnsvjPu",
+    "title": "材料质检-索引与原文 (@qa_expert-tes",
+    "seg": 1,
+    "task": "你是 QA 专家，执行材料质检任务。",
+    "steps": 6,
+    "total": 389406,
+    "out": 7072,
+    "ctx_peak": 99290,
+    "has_reuse_phrase": false
+  },
+  {
+    "sid": "GAAGJEnsvjPu",
+    "title": "材料质检-索引与原文 (@qa_expert-tes",
+    "seg": 2,
+    "task": "你是 QA 专家，执行材料质检 R2 复检任务。",
+    "steps": 7,
+    "total": 771228,
+    "out": 3950,
+    "ctx_peak": 114934,
+    "has_reuse_phrase": false
+  },
+  {
+    "sid": "6870iHs62973",
+    "title": "索引构建-选中功能 (@material_exper",
+    "seg": 1,
+    "task": "你是资料专家，执行索引构建任务。",
+    "steps": 28,
+    "total": 3277494,
+    "out": 18525,
+    "ctx_peak": 144789,
+    "has_reuse_phrase": false
+  },
+  {
+    "sid": "fj3Dp4OngALu",
+    "title": "功能识别-读取项目文档 (@material_exp",
+    "seg": 1,
+    "task": "你是资料专家，执行功能识别任务。",
+    "steps": 4,
+    "total": 189136,
+    "out": 4856,
+    "ctx_peak": 76027,
+    "has_reuse_phrase": false
+  },
+  {
+    "sid": "PNnECMDZZvl2",
+    "title": "test_manager-test_case",
+    "seg": 1,
+    "task": "开始生成测试用例",
+    "steps": 46,
+    "total": 2147365,
+    "out": 21771,
+    "ctx_peak": 61824,
+    "has_reuse_phrase": false
+  }
+]

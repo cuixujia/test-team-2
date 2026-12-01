@@ -1,0 +1,137 @@
+[
+  {
+    "sid": "ses_dd48a8ff3ffeNgaesbcFYlZKuw",
+    "title": "TC质检-B01-R1 (@qa_expert-test_case subagent)",
+    "parent": "ses_dd4aa0b23ffeLsPNnECMDZZvl2",
+    "msgs": 13,
+    "dur_s": 200.178,
+    "tokens": {
+      "total": 877448,
+      "input": 88821,
+      "output": 8083,
+      "reasoning": 0,
+      "cache_read": 780544,
+      "cache_write": 0
+    }
+  },
+  {
+    "sid": "ses_dd4951740ffelCRRPsnvgyyDMr",
+    "title": "TC生成-B01批次 (@test_expert-test_case subagent)",
+    "parent": "ses_dd4aa0b23ffeLsPNnECMDZZvl2",
+    "msgs": 58,
+    "dur_s": 835.214,
+    "tokens": {
+      "total": 6529281,
+      "input": 157773,
+      "output": 49588,
+      "reasoning": 0,
+      "cache_read": 6321920,
+      "cache_write": 0
+    }
+  },
+  {
+    "sid": "ses_dd498a0e7ffef5kylHtwavZxui",
+    "title": "TP质检-B01-R1 (@qa_expert-test_case subagent)",
+    "parent": "ses_dd4aa0b23ffeLsPNnECMDZZvl2",
+    "msgs": 16,
+    "dur_s": 191.087,
+    "tokens": {
+      "total": 721915,
+      "input": 52714,
+      "output": 6929,
+      "reasoning": 0,
+      "cache_read": 662272,
+      "cache_write": 0
+    }
+  },
+  {
+    "sid": "ses_dd49e36a4ffepjn0a3uZfb5PJC",
+    "title": "TP生成-B01批次 (@test_expert-test_case subagent)",
+    "parent": "ses_dd4aa0b23ffeLsPNnECMDZZvl2",
+    "msgs": 46,
+    "dur_s": 496.212,
+    "tokens": {
+      "total": 4486152,
+      "input": 136660,
+      "output": 25908,
+      "reasoning": 0,
+      "cache_read": 4323584,
+      "cache_write": 0
+    }
+  },
+  {
+    "sid": "ses_dd4a1f770ffe1CMu2cy7YZeUxs",
+    "title": "索引修复-R1索引遗漏 (@material_expert-test_case subagent)",
+    "parent": "ses_dd4aa0b23ffeLsPNnECMDZZvl2",
+    "msgs": 12,
+    "dur_s": 96.082,
+    "tokens": {
+      "total": 374188,
+      "input": 27084,
+      "output": 5088,
+      "reasoning": 0,
+      "cache_read": 342016,
+      "cache_write": 0
+    }
+  },
+  {
+    "sid": "ses_dd4a3aa7cffeh0GAAGJEnsvjPu",
+    "title": "材料质检-索引与原文 (@qa_expert-test_case subagent)",
+    "parent": "ses_dd4aa0b23ffeLsPNnECMDZZvl2",
+    "msgs": 15,
+    "dur_s": 285.363,
+    "tokens": {
+      "total": 1160634,
+      "input": 101036,
+      "output": 11022,
+      "reasoning": 0,
+      "cache_read": 1048576,
+      "cache_write": 0
+    }
+  },
+  {
+    "sid": "ses_dd4a80e79ffegP6870iHs62973",
+    "title": "索引构建-选中功能 (@material_expert-test_case subagent)",
+    "parent": "ses_dd4aa0b23ffeLsPNnECMDZZvl2",
+    "msgs": 29,
+    "dur_s": 279.826,
+    "tokens": {
+      "total": 3277494,
+      "input": 132441,
+      "output": 18525,
+      "reasoning": 0,
+      "cache_read": 3126528,
+      "cache_write": 0
+    }
+  },
+  {
+    "sid": "ses_dd4a9be52ffeWJfj3Dp4OngALu",
+    "title": "功能识别-读取项目文档 (@material_expert-test_case subagent)",
+    "parent": "ses_dd4aa0b23ffeLsPNnECMDZZvl2",
+    "msgs": 5,
+    "dur_s": 51.494,
+    "tokens": {
+      "total": 189136,
+      "input": 59608,
+      "output": 4856,
+      "reasoning": 0,
+      "cache_read": 124672,
+      "cache_write": 0
+    }
+  },
+  {
+    "sid": "ses_dd4aa0b23ffeLsPNnECMDZZvl2",
+    "title": "test_manager-test_case",
+    "parent": "-",
+    "msgs": 47,
+    "dur_s": 2296.448,
+    "tokens": {
+      "total": 2147365,
+      "input": 60442,
+      "output": 21771,
+      "reasoning": 0,
+      "cache_read": 2065152,
+      "cache_write": 0
+    }
+  }
+]

@@ -1,0 +1,652 @@
+SESSION ses_dd4a1f770ffe1CMu2cy7YZeUxs
+  title: 索引修复-R1索引遗漏 (@material_expert-test_case subagent)
+  parent: ses_dd4aa0b23ffeLsPNnECMDZZvl2
+  agent(model): msgs=12
+  time: created=1796023912591 updated=1796024008673 dur=96.1s
+  TOKENS: {'total': 374188, 'input': 27084, 'output': 5088, 'reasoning': 0, 'cache_read': 342016, 'cache_write': 0}
+------------------------------------------------------------------------------------------
+[00] user/material_expert-test_case finish=- tok(total=0,in=0,out=0,rsn=0,cr=0) dur=0.0s
+  TEXT (1255 chars):
+    你是资料专家，执行索引修复任务。
+    
+    ## 任务类型
+    索引修复
+    
+    ## 任务目标
+    修复材料质检 R1 发现的 3 条索引遗漏阻塞问题，修复后自行跑机验并回报。
+    
+    ## 轮次
+    R1
+    
+    ## 最少需读取路径
+    1. `/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/scope/resources-index.md` — 待修复的索引文件
+    2. `/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/state/briefing.md` — 工作空间信息
+    3. `/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/风险管理用例设计-增加业务功能.xlsx` — 核对遗漏行
+    4. `/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/产品需求说明书PRD.docx` — 核对遗漏章节
+    
+    ## QA 问题编号与建议
+    
+    ### Q-M-R1-01 用例设计 Sheet FUNC-01 新增风险用例收录区间不完整
+    - 分级：阻塞
+    - QA 建议：F 列为"风险管理/新增风险"的行散落于多个非连续区间，索引仅收录三段，需补全所有相关行区间
+    
+    ### Q-M-R1-02 Sheet1 功能交叉矩阵条目锚点与概要不匹配
+    - 分级：阻塞
+    - QA 建议：R8 的 A 列实际为"项目风险管理/风险新增"、R10 的 A 列实际为"项目风险管理/权限"，概要描述错误，需修正锚点概要
+    
+    ### Q-M-R1-03 PRD 5.1 表外复用与未纳入说明未被索引收录
+    - 分级：阻塞
+    - QA 建议：PRD 5.1 表外复用与未纳入说明（FUNC-01/FUNC-02 新旧编号映射表与调整说明）未被索引收录，需补入
+    
+    ## 产出目标路径
+    `/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/scope/resources-index.md`
+    
+    ## 回报要求
+    repair-log.md 由经理落盘，你只回报变更清单、改动行号与机验证据，勿自行落盘。回报须含 machine_ok、failures、warnings 处置、变更条目与改动行号。
+
+[01] assistant/material_expert-test_case finish=tool-calls tok(total=16119,in=630,out=129,rsn=0,cr=15360) dur=3.0s
+  TEXT (50 chars):
+    我将开始执行索引修复任务。首先并行加载 quality-check skill 和读取所有必需文件。
+  TOOL[skill] status=completed
+    title: Loaded skill: quality-check
+    input: {"name": "quality-check"}
+    output(7775 chars):
+    | <skill_content name="quality-check">
+    | # Skill: quality-check
+    | 
+    | # 质检规范
+    | 
+    | 本 skill 定义质检与机验规则。
+    | 
+    | ## 通用纪律
+    | 
+    | - 质检等于机验加语义检。机验覆盖的格式问题不重复入报告。
+    | - failures 逐条记阻塞并判未收敛；warnings 本身不阻塞，但必须逐条写处置，未处置不得收敛。机验只是送检前置，不单独决定语义收敛。
+    | - 一般项不阻塞收敛，但须列编号并说明不影响正确性、覆盖或可定位性。
+    | - 报告只追加，不改写历史轮次。
+    | - 每个条目每个维度只判一次，思考只写结论，不复述规则。
+    | 
+    | ## 报告结构
+    | 
+    | ```markdown
+    | ## {域}R{N}
+    | 
+    | **检查范围**：本轮检视的资料、功能模块或 TP 与批次
+    | 
+    | ### 问题清单
+    | | 问题编号 | 分级 | 条目 | 问题描述 | 证据锚点 | 建议 |
+    | | --- | --- | --- | --- | --- | --- |
+    | | Q-TP-F01-R1-01 | 重大 | tp-F01.json TP-004 | 颗粒度过细 | prd1.md:15 => "……" | 并入 TP-002 |
+    | | Q-TP-F01-R1-02 | 重大 | tp-F01.json TP-006 | 锚点漂移 | 产品需求说明书.docx:P61#4.1 主流程总览 => "……" | 改锚 P63 |
+    | | Q-TP-F01-R1-03 | 重大 | tp-F01.json TP-008 | 摘抄与原文不符 | 字段约束表.xlsx:字段清单#B2 => "……" | 按原文修正摘抄 |
+    | 
+    | ### 对照表复检
+    | | 问题编号 | 复检结果 | 核对说明 |
+    | | --- | --- | --- |
+    | 
+    | ### 新增条目检查
+    | ……
+    | 
+    | ### 收敛判定
+    | Y 或 N，列剩余阻塞与重大项
+    | ```
+    | 
+    | | 字段 | 要求 |
+    | | --- | --- |
+    | | 小节标题 | `## 材料R{N}` / `## TP-B{批号}-R{N}` / `## TC-B{批号}-R{N}`；补充轮用 `## TP-B{批号}-补充` / `## TC-B{批号}-补充`。每份报告只含一个批次 |
+    | | 检查范围 | 本轮实际检视的资料或条目，写本批号与所选功能点；不跨批 |
+    | | 域边界 | 每份报告只评价本域产物。冻结产物作为输入事实，不作为问题对象。TC 报告不得评价或要求修改 TP，TP 报告不得评价或要求修改资料索引，材料报告只评价索引 |
+    | | 问题清单 | 附证据锚点。编号用 `Q-M-R{N}-{seq}`、`Q-TP-{功能号}-R{N}-{seq}`、`Q-TC-{功能号}-R{N}-{seq}`，功能号入编号保证单份 repair-log 内唯一。条目列引用 TP/TC 须带功能文件名，如 `tp-F01.json TP-004`。问题描述只写当前域条目和当前域可执行修正 |
+    | | 复检小节 | 对照表复检只查问题清单中的编号；新增条目检查只查本轮新增或改动条目 |
+    | | 收敛判定 | 同时满足机验证据通过、当前域阻塞与重大均为 0、范围内条目全部检查、覆盖矩阵完整、澄清结论已落实、warnings 已逐条处置、报告结构完整、复检旧问题全部关闭且新增或改动条目已检查，才判 Y；判定语写「阻塞 N / 重大 N / 一般 N；收敛判定 Y/N；一句理由」 |
+    | 
+    | 材料域专用小节追加到材料质检报告：
+    | 
+    | | 小节 | 内容 |
+    | | --- | --- |
+    | | 待澄清问题 | 编号、问题与锚点、影响面、默认建议 |
+    | | 待澄清资料缺口 | 编号、问题描述、缺少的维度或关注点、默认建议 |
+    | 
+    | ## 锚点格式
+    | 
+    | | 原文类型 | 合法格式 |
+    | | --- | --- |
+    | | md、txt、csv | `文件名:起始行-结束行 => "摘抄"` |
+    | ...[truncated 5775 chars]
+  TOOL[read] status=completed
+    title: session-20261130-152307/scope/resources-index.md
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/scope/resources-index.md"}
+    output(13960 chars):
+    | <path>/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/scope/resources-index.md</path>
+    | <type>file</type>
+    | <content>
+    | 1: # 资料索引
+    | 2: 
+    | 3: > 选中功能：FUNC-01 新增风险、FUNC-02 列表展示
+    | 4: 
+    | 5: ---
+    | 6: 
+    | 7: ## 文件：产品需求说明书PRD.docx
+    | 8: 
+    | 9: ### 4.1 风险上报与审核流程
+    | 10: - 锚点：产品需求说明书PRD.docx:P157#4.1 风险上报与审核流程 => "参与角色：测试人员、测试管理人；系统自动完成必填校验、状态变更和审核提醒发送。" ;; 产品需求说明书PRD.docx:P160#4.1 风险上报与审核流程 => "输入：风险内容、风险分类、风险来源、风险级别、处理人、审核人（均必填），附件（选填）。"
+    | 11: - 概要：参与角色为测试人员、测试管理人；触发事件为新增风险；输入六项必填字段+附件选填；输出为待审核风险记录与审核提醒；分支含必填缺失阻止提交、审核通过进入已审核/待同步并推送雪狼、审核拒绝直接关闭不可重提；不新增工作台审核 tab
+    | 12: 
+    | 13: ### 4.3 风险查询、跟踪与统计流程
+    | 14: - 锚点：产品需求说明书PRD.docx:P219#4.3 风险查询、跟踪与统计流程 => "参与角色：风险列表用户（含测试人员、测试管理人及其他有权限用户）、系统取数与展示组件。" ;; 产品需求说明书PRD.docx:P222#4.3 风险查询、跟踪与统计流程 => "输入：当前用户身份与权限；快捷筛选项（全部/我创建的/待我审核的）；高级搜索条件（风险内容、分类、来源、级别、状态、处理人、审核人、创建时间等）；关联页面的取数口径。"
+    | 15: - 概要：参与角色为风险列表用户；触发事件为进入列表页、切换快捷筛选或组合高级搜索；输入含用户身份权限、全部/我创建的/待我审核的快捷筛选、八项高级搜索条件；分支含全部视图按权限过滤、我创建的仅当前用户创建、待我审核的仅测试管理人待审核、高级搜索多条件组合
+    | 16: 
+    | 17: ### 5. 功能矩阵 — FUNC-01 新增风险
+    | 18: - 锚点：产品需求说明书PRD.docx:P274#5. 功能矩阵 => "新增风险" ;; 产品需求说明书PRD.docx:P281#5. 功能矩阵 => "风险内容、分类、来源、级别、处理人、审核人必填校验通过，附件选填，保存后进入待审核状态"
+    | 19: - 概要：功能编号 FUNC-01，模块 MOD-01 风险管理，使用角色测试人员在项目风险管理菜单发起新增风险；变化类型为新增；Web 端项目风险管理模块；前置无，后续 FUNC-08 提醒、FUNC-03 审核；完成结果为六项必填校验通过后附件选填保存进入待审核状态
+    | 20: 
+    | 21: ### 5. 功能矩阵 — FUNC-02 列表展示
+    | 22: - 锚点：产品需求说明书PRD.docx:P284#5. 功能矩阵 => "列表展示" ;; 产品需求说明书PRD.docx:P291#5. 功能矩阵 => "默认全部视图按可见权限展示，我创建的/待我审核的快捷筛选生效，多条件高级搜索可定位目标风险并查看详情进展"
+    | 23: - 概要：功能编号 FUNC-02，模块 MOD-01 风险管理，使用角色风险列表用户进入列表页切换快捷筛选或组合高级搜索；变化类型为新增；Web 端风险列表页与详情页；前置 FUNC-01/FUNC-10 数据来源，后续支撑 FUNC-04/05/06/07 操作入口；完成结果为默认全部视图按权限展示、快捷筛选生效、多条件高级搜索可定位并查看详情
+    | 24: 
+    | 25: ### 6. 业务功能 — 新增风险 — 业务流程
+    | 26: - 锚点：产品需求说明书PRD.docx:P571#业务流程 => "在风险表单中填写六项必填信息：风险内容、风险分类、风险来源、风险级别、处理人、审核人；按需上传附件（选填）。" ;; 产品需求说明书PRD.docx:P572#业务流程 => "系统对必填项执行完整性校验：缺失时提示具体缺失字段并阻止提交，用户补
+    | ...[truncated 11960 chars]
+  TOOL[read] status=completed
+    title: session-20261130-152307/state/briefing.md
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/state/briefing.md"}
+    output(786 chars):
+    | <path>/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/state/briefing.md</path>
+    | <type>file</type>
+    | <content>
+    | 1: # Briefing
+    | 2: 
+    | 3: ## 工作空间根
+    | 4: - 根路径：`/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ`
+    | 5: - 会话目录：`/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307`
+    | 6: 
+    | 7: ## 需求信息
+    | 8: - 需求id：
+    | 9: - 需求分组名称：
+    | 10: - 需求名称：
+    | 11: 
+    | 12: ## 不变事实
+    | 13: 
+    | 14: ### 收敛判定语模板
+    | 15: - QA 收敛：qa-expert 回报的收敛判定
+    | 16: - TP/TC 机验收敛：test-expert 回报的机验结论
+    | 17: 
+    | 18: ### 资料文件
+    | 19: 1. `project-docs/产品需求说明书PRD.docx` — PRD，产品需求说明书
+    | 20: 2. `project-docs/风险管理用例设计-增加业务功能.xlsx` — 风险管理用例设计，增加业务功能
+    | 21: 3. `project-docs/前端详细设计文档.md` — 前端详细设计文档
+    | 
+    | (End of file - total 21 lines)
+    | </content>
+
+[02] assistant/material_expert-test_case finish=tool-calls tok(total=28833,in=12765,out=196,rsn=0,cr=15872) dur=4.5s
+  TEXT (69 chars):
+    我已读取索引文件和 briefing。现在需要读取 xlsx 和 docx 原文来核对遗漏内容。先用 office 标准命令获取结构信息。
+  TOOL[bash] status=completed
+    title: Get xlsx sheet structure
+    input: {"command": "python3 /home/harness/.config/opencode/skills/quality-check/scripts/xlsx_text.py /home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/风险管理用例设计-增加业务功能.xlsx --sheets", "description": "Get xlsx sheet structure"}
+    output(136 chars):
+    | 用例设计: 293 行非空, 列 A,AA,AB,AC,AD,AE,AF,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z
+    | Sheet1: 21 行非空, 列 A,B,C,E,F
+    | Sheet2: 6 行非空, 列 A,B
+    | 
+  TOOL[bash] status=completed
+    title: Get docx table of contents
+    input: {"command": "python3 /home/harness/.config/opencode/skills/quality-check/scripts/docx_text.py /home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/产品需求说明书PRD.docx --toc", "description": "Get docx table of contents"}
+    output(3148 chars):
+    | P1-P2 产品需求说明书
+    |   P2-P25 1. 文档元信息
+    |   P25-P26 2. 背景与依据
+    |     P26-P29 2.1 业务背景
+    |     P29-P49 2.2 编写依据
+    |     P49-P51 2.3 系统命名说明
+    |   P51-P52 3. 目标与范围
+    |     P52-P82 3.1 承接目标
+    |     P82-P103 3.2 业务范围
+    |     P103-P117 3.3 排除项
+    |     P117-P132 3.4 系统职责矩阵
+    |     P132-P154 3.5 上下游依赖登记
+    |   P154-P156 4. 业务流程总览
+    |     P156-P189 4.1 风险上报与审核流程
+    |     P189-P218 4.2 雪狼处理与结果回写流程
+    |     P218-P261 4.3 风险查询、跟踪与统计流程
+    |   P261-P443 5. 功能矩阵
+    |     P443-P563 5.1 表外复用与未纳入说明
+    |   P563-P565 6. 业务功能
+    |     P565-P567 风险管理
+    |       P567-P569 新增风险
+    |         P569-P575 业务流程
+    |         P575-P580 业务规则
+    |         P580-P593 业务对象
+    |         P593-P598 业务界面
+    |         P598-P603 完成标准
+    |       P603-P605 列表展示
+    |         P605-P612 业务流程
+    |         P612-P619 业务规则
+    |         P619-P632 业务对象
+    |         P632-P636 业务界面
+    |         P636-P643 完成标准
+    |       P643-P645 审核风险
+    |         P645-P653 业务流程
+    |         P653-P665 业务规则
+    |         P665-P681 业务对象
+    |         P681-P688 业务界面
+    |         P688-P696 完成标准
+    |       P696-P698 编辑风险
+    |         P698-P703 业务流程
+    |         P703-P708 业务规则
+    |         P708-P718 业务对象
+    |         P718-P722 业务界面
+    |         P722-P727 完成标准
+    |       P727-P729 复制风险
+    |         P729-P734 业务流程
+    |         P734-P739 业务规则
+    |         P739-P749 业务对象
+    |         P749-P752 业务界面
+    |         P752-P756 完成标准
+    |       P756-P758 删除风险
+    |         P758-P763 业务流程
+    |         P763-P768 业务规则
+    |         P768-P778 业务对象
+    |         P778-P781 业务界面
+    |         P781-P786 完成标准
+    |       P786-P788 风险导出
+    |         P788-P793 业务流程
+    |         P793-P798 业务规则
+    |         P798-P808 业务对象
+    |         P808-P811 业务界面
+    |         P811-P816 完成标准
+    |       P816-P818 消息提醒
+    |         P818-P823 业务流程
+    |         P823-P827 业务规则
+    |         P827-P834 业务对象
+    |         P834-P837 业务界面
+    |         P837-P842 完成标准
+    |       P842-P844 权限控制
+    |         P844-P849 业务流程
+    
+    | ...[truncated 1148 chars]
+
+[03] assistant/material_expert-test_case finish=tool-calls tok(total=30834,in=2075,out=343,rsn=0,cr=28416) dur=13.8s
+  TEXT (126 chars):
+    现在我需要核对三个 QA 问题。先并行读取 xlsx 用例设计 Sheet 中 F 列为"风险管理/新增风险"的所有行（用 --search 定位），以及 Sheet1 的 R8/R10 行内容，和 PRD 5.1 表外复用章节（P443-P563）。
+  TOOL[bash] status=completed
+    title: Search xlsx for 风险管理/新增风险 rows
+    input: {"command": "python3 /home/harness/.config/opencode/skills/quality-check/scripts/xlsx_text.py /home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/风险管理用例设计-增加业务功能.xlsx --search 风险管理/新增风险", "description": "Search xlsx for 风险管理/新增风险 rows"}
+    output(748 chars):
+    | 用例设计#F64: 风险管理/新增风险
+    | 用例设计#F65: 风险管理/新增风险
+    | 用例设计#F66: 风险管理/新增风险
+    | 用例设计#F67: 风险管理/新增风险
+    | 用例设计#F68: 风险管理/新增风险
+    | 用例设计#F69: 风险管理/新增风险
+    | 用例设计#F70: 风险管理/新增风险
+    | 用例设计#F71: 风险管理/新增风险
+    | 用例设计#F207: 风险管理/新增风险
+    | 用例设计#F208: 风险管理/新增风险
+    | 用例设计#F209: 风险管理/新增风险
+    | 用例设计#F210: 风险管理/新增风险
+    | 用例设计#F211: 风险管理/新增风险
+    | 用例设计#F212: 风险管理/新增风险
+    | 用例设计#F213: 风险管理/新增风险
+    | 用例设计#F214: 风险管理/新增风险
+    | 用例设计#F215: 风险管理/新增风险
+    | 用例设计#F216: 风险管理/新增风险
+    | 用例设计#F217: 风险管理/新增风险
+    | 用例设计#F218: 风险管理/新增风险
+    | 用例设计#F219: 风险管理/新增风险
+    | 用例设计#F279: 风险管理/新增风险
+    | 用例设计#F280: 风险管理/新增风险
+    | 用例设计#F281: 风险管理/新增风险
+    | 用例设计#F282: 风险管理/新增风险
+    | 用例设计#F283: 风险管理/新增风险
+    | 用例设计#F284: 风险管理/新增风险
+    | 用例设计#F285: 风险管理/新增风险
+    | 用例设计#F286: 风险管理/新增风险
+    | 用例设计#F287: 风险管理/新增风险
+    | 用例设计#F288: 风险管理/新增风险
+    | 用例设计#F289: 风险管理/新增风险
+    | 用例设计#F290: 风险管理/新增风险
+    | 用例设计#F291: 风险管理/新增风险
+    | 用例设计#F292: 风险管理/新增风险
+    | 用例设计#F293: 风险管理/新增风险
+    | 
+  TOOL[bash] status=completed
+    title: Read Sheet1 all rows
+    input: {"command": "python3 /home/harness/.config/opencode/skills/quality-check/scripts/xlsx_text.py /home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/风险管理用例设计-增加业务功能.xlsx --rows Sheet1 1-21", "description": "Read Sheet1 all rows"}
+    output(656 chars):
+    | R1: A=系统功能 | C=业务功能 | E=风险管理 | F=风险新增登记与提交
+    | R2: A=雪狼风险数据同步 | E=风险管理 | F=风险导出
+    | R3: A=度量二级部看板/质量看板 | E=风险管理 | F=消息提醒
+    | R4: A=度量二级部看板/二级部看板 | E=风险管理 | F=列表展示
+    | R5: A=度量二级部看板/定时任务 | E=风险管理 | F=编辑风险
+    | R6: A=项目风险管理/列表操作 | E=风险管理 | F=复制风险
+    | R7: A=报表查询/项目上报风险记录表 | E=风险管理 | F=删除风险
+    | R8: A=项目风险管理/风险新增 | E=风险管理 | F=查看风险详情
+    | R9: A=项目首页/近三日风险墙展示 | E=风险管理 | F=审核风险
+    | R10: A=项目风险管理/权限 | E=风险管理 | F=列表展示
+    | R11: A=项目风险管理/风险导出 | E=风险管理 | F=权限控制
+    | R12: A=项目风险管理/消息提醒 | E=雪狼风险数据同步
+    | R13: A=项目风险管理/风险列表查询
+    | R14: A=项目日报/日报导出改造 | E=度量 | F=质量看板
+    | R15: A=项目日报/历史未解决的问题回显 | E=度量 | F=二级部看板
+    | R16: A=项目日报/今天遇见的问题回显
+    | R17: E=报表查询 | F=项目上报风险记录表
+    | R18: E=项目首页 | F=近三日风险墙展示
+    | R19: E=项目日报 | F=日报导出
+    | R20: E=项目日报 | F=日报生成展示
+    | 
+  TOOL[bash] status=completed
+    title: Read PRD section 5.1 表外复用
+    input: {"command": "python3 /home/harness/.config/opencode/skills/quality-check/scripts/docx_text.py /home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/产品需求说明书PRD.docx --range 443-563", "description": "Read PRD section 5.1 表外复用"}
+    output(2497 chars):
+    | ## 5.1 表外复用与未纳入说明
+    | P443 5.1 表外复用与未纳入说明
+    | P444 完全复用的存量功能：本次召回未发现一体化测试平台（SYS_NEBULA）内可直接复用的项目风险管理存量功能，因此第五章矩阵中不存在"完全复用"条目。所有 17 项功能均为新增或调整。
+    | P445 与上一版矩阵的对应关系：
+    | P446 新版编号
+    | P447 新版名称
+    | P448 上一版编号
+    | P449 上一版名称
+    | P450 处理说明
+    | P451 FUNC-01
+    | P452 新增风险
+    | P453 FUNC-01
+    | P454 风险登记与提交
+    | P455 改名，内容不变
+    | P456 FUNC-02
+    | P457 列表展示
+    | P458 FUNC-07
+    | P459 风险列表高级搜索与快捷筛选
+    | P460 改名并合并为一个条目（用户要求），不再重复
+    | P461 FUNC-03
+    | P462 审核风险
+    | P463 FUNC-03 + FUNC-10
+    | P464 测试管理人风险审核 + 审核通过推送雪狼
+    | P465 改名；本轮将原"推送雪狼"（FUNC-10）并入本功能，审核通过时自动联动推送至雪狼平台，不再单列为独立功能
+    | P466 FUNC-04
+    | P467 编辑风险
+    | P468 —（新增）
+    | P469 —
+    | P470 用户分类表补充，BRD 未单独定义
+    | P471 FUNC-05
+    | P472 复制风险
+    | P473 —（新增）
+    | P474 —
+    | P475 用户分类表补充，BRD 未单独定义
+    | P476 FUNC-06
+    | P477 删除风险
+    | P478 —（新增）
+    | P479 —
+    | P480 用户分类表补充，BRD 未单独定义
+    | P481 FUNC-07
+    | P482 风险导出
+    | P483 —（新增）
+    | P484 —
+    | P485 用户分类表补充，BRD 未单独定义
+    | P486 FUNC-08
+    | P487 消息提醒
+    | P488 FUNC-02
+    | P489 审核提醒发送
+    | P490 改名，内容不变
+    | P491 FUNC-09
+    | P492 权限控制
+    | P493 —（新增）
+    | P494 —
+    | P495 用户分类表补充，BRD 未单独定义
+    | P496 FUNC-10
+    | P497 雪狼风险数据实时同步
+    | P498 FUNC-11
+    | P499 雪狼处理结果回写接收
+    | P500 原"回写接收"，本轮改名；编号因删除"推送雪狼"前移
+    | P501 FUNC-11
+    | P502 雪狼风险数据定时同步
+    | P503 FUNC-12
+    | P504 已关闭风险定时补同步
+    | P505 原"定时补同步"，本轮进一步改名；编号因删除"推送雪狼"前移
+    | P506 FUNC-12
+    | P507 质量看板
+    | P508 FUNC-13
+    | P509 质量看板
+    | P510 从原 FUNC-10（旧版）拆分后独立验收；本轮编号前移
+    | P511 FUNC-13
+    | P512 二级部看板
+    | P513 FUNC-14
+    | P514 二级部看板
+    | P515 从原 FUNC-10（旧版）拆分后独立验收；本轮编号前移
+    | P516 FUNC-14
+    | P517 项目上报风险记录表
+    | P518 FUNC-15
+    | P519 报表查询新增项目上报风险记录表
+    | P520 改名，内容不变；本轮编号前移
+    | P521 FUNC-15
+    | P522 近三日风险墙展示
+    | P523 FUNC-16
+    | P524 首页近三日风险墙字段扩展
+    | P525 改名，内容不变；本轮编号前移
+    | P526 FUNC-16
+    | P527 日报生成展示
+    | P528 FUNC-17
+    | P529 项目日报风险取数改造
+    | P530 改名，内容不变；本轮编号前移
+    | P531 FUNC-17
+    | P532 
+    | ...[truncated 497 chars]
+
+[04] assistant/material_expert-test_case finish=tool-calls tok(total=33653,in=2966,out=223,rsn=0,cr=30464) dur=5.2s
+  TEXT (214 chars):
+    现在我有了所有需要的信息。让我分析三个 QA 问题：
+    
+    **Q-M-R1-01**：用例设计 Sheet 中 F 列为"风险管理/新增风险"的行有：R64-R71、R207-R219、R279-R293。但索引中现有条目是 R64-R71、R207-R219、R278-R293。注意 R278 的 F 列不是"风险管理/新增风险"（搜索结果从 F279 开始），而索引标题写的是 R278-R293。让我读取 R278 确认。
+  TOOL[bash] status=completed
+    title: Read row 278 to check F column
+    input: {"command": "python3 /home/harness/.config/opencode/skills/quality-check/scripts/xlsx_text.py /home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/风险管理用例设计-增加业务功能.xlsx --rows 用例设计 278-278", "description": "Read row 278 to check F column"}
+    output(467 chars):
+    | R278: A=F01360 | AA=测试团队 | AB=测试开发组 | AC=2026-08-10 | AD=2026-07-01 09:13:41 | AE=杨蓉 | AF=2026-07-01 09:13:41 | B=2026年下半年测试开发项目 | C=星云-ATS/8月版本 | D=风险上报专题菜单 | E=项目风险管理/权限 | F=风险管理/权限控制 | G=F01360_TC1252 | H=验证权限设置 | I=验证无新增风险权限时功能按钮灰显 | J=权限配置：取消勾选新增风险；验证对象：新增风险按钮 | K=1、管理员进入权限设置界面 2、取消勾选新增风险权限选项 3、保存权限配置 4、使用普通用户账号登录系统 5、进入风险管 | L=普通用户登录后，风险管理页面右上角新增风险按钮灰显，无法执行新增风险操作 | N=高 | O=杨蓉 | P=是 | Q=功能用例 | R=一体化测试平台 | S=系统测试 | U=RQ00017_AI00059 | W=通过 | Y=评审通过 | Z=项目管理部
+    | 
+
+[05] assistant/material_expert-test_case finish=tool-calls tok(total=36398,in=647,out=2471,rsn=0,cr=33280) dur=23.5s
+  TEXT (560 chars):
+    R278 的 F 列是"风险管理/权限控制"，不是"风险管理/新增风险"。所以索引中"R278-R293"区间标题有误，应从 R279 开始。
+    
+    现在我来综合分析三个问题的修复方案：
+    
+    1. **Q-M-R1-01**：F 列为"风险管理/新增风险"的行实际有 R64-R71、R207-R219、R279-R293（三个非连续区间）。索引现有三段：R64-R71（正确）、R207-R219（正确）、R278-R293（错误，R278 不是新增风险）。需要修正 R278→R279，并修正概要中关于 R278 为权限控制的描述。
+    
+    2. **Q-M-R1-02**：Sheet1 中 R8 的 A 列为"项目风险管理/风险新增"、F 列为"查看风险详情"；R10 的 A 列为"项目风险管理/权限"、F 列为"列表展示"。索引概要描述 R8 的 F 列为"查看风险详情"对应 FUNC-02（错误，查看详情不是 FUNC-02 列表展示），R10 的 F 列为"列表展示"（正确但概要说"对应 FUNC-02"时需确认 A 列）。需要修正锚点和概要。
+    
+    3. **Q-M-R1-03**：PRD 5.1 表外复用与未纳入说明（P443-P562）未被索引收录，需补入。
+    
+    现在执行修复，在同一批次内完成所有 edit：
+  TOOL[edit] status=completed
+    title: session-20261130-152307/scope/resources-index.md
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/scope/resources-index.md", "oldString": "### 用例设计 Sheet — 新增风险权限与边界用例（R278-R293）\n- 锚点：风险管理用例设计-增加业务功能.xlsx:用例设计#I279 => \"新增风险 - 编号自动生成符合规则\" ;; 风险管理用例设计-增加业务功能.xlsx:用例设计#I282 => \"新增风险 - 连续新增多条风险记录\" ;; 风险管理用例设计-增加业务功能.xlsx:用例设计#I293 => \"新增风险 - 风险内容达到最大长度 300 字\"\n- 概要：F 列为\"风险管理/新增风险\"（R278 为权限控制），R278-R293 覆盖权限与边界场景：无新增风险权限按钮灰显、编号自动生成格式为项目编号_RM+序号递增、上报时间自动记录当前时间格式 YYYY-M
+    output(26 chars):
+    | Edit applied successfully.
+  TOOL[edit] status=completed
+    title: session-20261130-152307/scope/resources-index.md
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/scope/resources-index.md", "oldString": "### Sheet1 — 功能交叉矩阵相关行（R1, R4, R8, R10）\n- 锚点：风险管理用例设计-增加业务功能.xlsx:Sheet1#A1 => \"系统功能\" ;; 风险管理用例设计-增加业务功能.xlsx:Sheet1#F1 => \"风险新增登记与提交\" ;; 风险管理用例设计-增加业务功能.xlsx:Sheet1#A8 => \"项目风险管理/风险新增\"\n- 概要：Sheet1 为功能交叉矩阵，R1 的 F 列为\"风险新增登记与提交\"对应 FUNC-01，R4 的 F 列为\"列表展示\"、R8 的 F 列为\"查看风险详情\"对应 FUNC-02，R10 的 F 列为\"列表展示\"对应 FUNC-02；A 列含项目风险管理/风险
+    output(26 chars):
+    | Edit applied successfully.
+  TOOL[edit] status=completed
+    title: session-20261130-152307/scope/resources-index.md
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/scope/resources-index.md", "oldString": "### 5. 功能矩阵 — FUNC-01 新增风险", "newString": "### 5.1 表外复用与未纳入说明\n- 锚点：产品需求说明书PRD.docx:P444#5.1 表外复用与未纳入说明 => \"完全复用的存量功能：本次召回未发现一体化测试平台（SYS_NEBULA）内可直接复用的项目风险管理存量功能，因此第五章矩阵中不存在\"完全复用\"条目。所有 17 项功能均为新增或调整。\" ;; 产品需求说明书PRD.docx:P451#5.1 表外复用与未纳入说明 => \"FUNC-01\" ;; 产品需求说明书PRD.docx:P452#5.1 表外复用与未纳入说明 => \"新增风险\" ;; 产品需求说明书PRD.docx:P453#5.1
+    output(26 chars):
+    | Edit applied successfully.
+  PATCH files=['/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/scope/resources-index.md']
+
+[06] assistant/material_expert-test_case finish=tool-calls tok(total=36592,in=2628,out=172,rsn=0,cr=33792) dur=8.0s
+  TEXT (17 chars):
+    三处修改已全部完成。现在执行机验：
+  TOOL[bash] status=completed
+    title: Run citation verification
+    input: {"command": "python3 /home/harness/.config/opencode/skills/quality-check/scripts/verify_citation.py --docs /home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs --index /home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/scope/resources-index.md --out /home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/state/citation-result.json", "description
+    output(534 chars):
+    | {
+    |   "ok": false,
+    |   "summary": {
+    |     "index_anchors": 101,
+    |     "tp_rows": 0,
+    |     "tc_rows": 0,
+    |     "tp_methodology": 0,
+    |     "tc_methodology": 0,
+    |     "checks": 101,
+    |     "failures": 1,
+    |     "warnings": 0
+    |   },
+    |   "failures": [
+    |     {
+    |       "record": "resources-index",
+    |       "field": "锚点",
+    |       "anchor": "产品需求说明书PRD.docx:P444#5.1 表外复用与未纳入说明 => \"完全复用的存量功能：本次召回未发现一体化测试平台（SYS_NEBULA）内可直接复用的项目风险管理存量功能，因此第五章矩阵中不存在\"完全复用\"条目。所有 17 项功能均为新增或调整。\"",
+    |       "reason": "DOCX 摘抄不得含 #、半角双引号、竖线或 =>"
+    |     }
+    |   ],
+    |   "warnings": [],
+    |   "entry_lines": {}
+    | }
+    | 
+
+[07] assistant/material_expert-test_case finish=tool-calls tok(total=37003,in=473,out=178,rsn=0,cr=36352) dur=5.2s
+  TEXT (133 chars):
+    机验发现 P444 锚点的摘抄中包含了半角双引号（原文中"完全复用"使用了双引号）。根据锚点格式规则，docx 摘抄不得含半角双引号。我需要将这个锚点拆分为不含双引号的部分，或者使用不含双引号的原文段落。
+    
+    让我查看 P444 的完整原文，找到不含双引号的摘抄片段：
+  TOOL[bash] status=completed
+    title: Read P444 exact content
+    input: {"command": "python3 /home/harness/.config/opencode/skills/quality-check/scripts/docx_text.py /home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs/产品需求说明书PRD.docx --range 444-444", "description": "Read P444 exact content"}
+    output(115 chars):
+    | ## 5.1 表外复用与未纳入说明
+    | P444 完全复用的存量功能：本次召回未发现一体化测试平台（SYS_NEBULA）内可直接复用的项目风险管理存量功能，因此第五章矩阵中不存在"完全复用"条目。所有 17 项功能均为新增或调整。
+    | 
+
+[08] assistant/material_expert-test_case finish=tool-calls tok(total=37559,in=472,out=479,rsn=0,cr=36608) dur=7.9s
+  TEXT (265 chars):
+    P444 原文中有半角双引号 `"完全复用"`。我需要把摘抄改为不含双引号的连续片段。可以将摘抄截取到双引号之前的部分，但这不是连续原文。更好的做法是拆成两个锚点：摘抄双引号前后的片段。
+    
+    但原文是连续的一整段，拆开后各自仍需是连续原文且可逐字检索。让我取不含双引号的子串：
+    
+    - 前半段：`完全复用的存量功能：本次召回未发现一体化测试平台（SYS_NEBULA）内可直接复用的项目风险管理存量功能，因此第五章矩阵中不存在`
+    - 后半段：`条目。所有 17 项功能均为新增或调整。`
+    
+    这两段都是原文中连续可检索的子串。我来修复：
+  TOOL[edit] status=completed
+    title: session-20261130-152307/scope/resources-index.md
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/scope/resources-index.md", "oldString": "- 锚点：产品需求说明书PRD.docx:P444#5.1 表外复用与未纳入说明 => \"完全复用的存量功能：本次召回未发现一体化测试平台（SYS_NEBULA）内可直接复用的项目风险管理存量功能，因此第五章矩阵中不存在\"完全复用\"条目。所有 17 项功能均为新增或调整。\" ;; 产品需求说明书PRD.docx:P451#5.1 表外复用与未纳入说明 => \"FUNC-01\"", "newString": "- 锚点：产品需求说明书PRD.docx:P444#5.1 表外复用与未纳入说明 => \"完全复用的存量功能：本次召回未发现一体化测试平台（SYS_NEBULA）内可直接复用的项目风险管理存量功能，因此第五章矩阵中不存在\" ;; 产品需求说明书P
+    output(26 chars):
+    | Edit applied successfully.
+  PATCH files=['/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/scope/resources-index.md']
+
+[09] assistant/material_expert-test_case finish=tool-calls tok(total=37735,in=705,out=166,rsn=0,cr=36864) dur=10.1s
+  TEXT (6 chars):
+    重新跑机验：
+  TOOL[bash] status=completed
+    title: Re-run citation verification
+    input: {"command": "python3 /home/harness/.config/opencode/skills/quality-check/scripts/verify_citation.py --docs /home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/project-docs --index /home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/scope/resources-index.md --out /home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/state/citation-result.json", "description
+    output(262 chars):
+    | {
+    |   "ok": true,
+    |   "summary": {
+    |     "index_anchors": 102,
+    |     "tp_rows": 0,
+    |     "tc_rows": 0,
+    |     "tp_methodology": 0,
+    |     "tc_methodology": 0,
+    |     "checks": 102,
+    |     "failures": 0,
+    |     "warnings": 0
+    |   },
+    |   "failures": [],
+    |   "warnings": [],
+    |   "entry_lines": {}
+    | }
+    | 
+
+[10] assistant/material_expert-test_case finish=tool-calls tok(total=38037,in=462,out=199,rsn=0,cr=37376) dur=6.3s
+  TEXT (20 chars):
+    机验通过。让我读取最终文件确认改动行号：
+  TOOL[read] status=completed
+    title: session-20261130-152307/scope/resources-index.md
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/scope/resources-index.md", "offset": 15, "limit": 15}
+    output(2481 chars):
+    | <path>/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/scope/resources-index.md</path>
+    | <type>file</type>
+    | <content>
+    | 15: - 概要：参与角色为风险列表用户；触发事件为进入列表页、切换快捷筛选或组合高级搜索；输入含用户身份权限、全部/我创建的/待我审核的快捷筛选、八项高级搜索条件；分支含全部视图按权限过滤、我创建的仅当前用户创建、待我审核的仅测试管理人待审核、高级搜索多条件组合
+    | 16: 
+    | 17: ### 5.1 表外复用与未纳入说明
+    | 18: - 锚点：产品需求说明书PRD.docx:P444#5.1 表外复用与未纳入说明 => "完全复用的存量功能：本次召回未发现一体化测试平台（SYS_NEBULA）内可直接复用的项目风险管理存量功能，因此第五章矩阵中不存在" ;; 产品需求说明书PRD.docx:P444#5.1 表外复用与未纳入说明 => "条目。所有 17 项功能均为新增或调整。" ;; 产品需求说明书PRD.docx:P451#5.1 表外复用与未纳入说明 => "FUNC-01" ;; 产品需求说明书PRD.docx:P452#5.1 表外复用与未纳入说明 => "新增风险" ;; 产品需求说明书PRD.docx:P453#5.1 表外复用与未纳入说明 => "FUNC-01" ;; 产品需求说明书PRD.docx:P454#5.1 表外复用与未纳入说明 => "风险登记与提交" ;; 产品需求说明书PRD.docx:P455#5.1 表外复用与未纳入说明 => "改名，内容不变" ;; 产品需求说明书PRD.docx:P456#5.1 表外复用与未纳入说明 => "FUNC-02" ;; 产品需求说明书PRD.docx:P457#5.1 表外复用与未纳入说明 => "列表展示" ;; 产品需求说明书PRD.docx:P458#5.1 表外复用与未纳入说明 => "FUNC-07" ;; 产品需求说明书PRD.docx:P459#5.1 表外复用与未纳入说明 => "风险列表高级搜索与快捷筛选" ;; 产品需求说明书PRD.docx:P460#5.1 表外复用与未纳入说明 => "改名并合并为一个条目（用户要求），不再重复" ;; 产品需求说明书PRD.docx:P536#5.1 表外复用与未纳入说明 => "（已删除）" ;; 产品需求说明书PRD.docx:P538#5.1 表外复用与未纳入说明 => "FUNC-10" ;; 产品需求说明书PRD.docx:P539#5.1 表外复用与未纳入说明 => "审核通过推送雪狼" ;; 产品需求说明书PRD.docx:P540#5.1 表外复用与未纳入说明 => "本轮按用户意见删除该独立功能，推送逻辑并入 FUNC-03 审核风险的业务规则和完成标准中"
+    | 19: - 概要：5.1 表外复用与未纳入说明含三部分：一是完全复用说明（无可直接复用的存量功能，17 项均为新增或调整）；二是新旧编号映射表（FUNC-01 新增风险←FUNC-01 风险登记与提交改名内容不变、FUNC-02 列表展示←FUNC-07 风险列表高级搜索与快捷筛选改名合并、FUNC-03 审核风险←FUNC-03+FUNC-10 合并推送雪狼、FUNC-04~FUNC-07/FUNC-09 为新增用户分类表补充 BRD 未定义、FUNC-08 消息提醒←FUNC-02 改名、FUNC-10 实时同步←FUNC-11 改名编号前移、FUNC-11 定时同步←FUNC-12 改名编号前移、FUNC-12~FUNC-17 编号前移、原 FUNC-10 审核通过推送雪狼已删除并入 FUNC-03）；三是未纳入事项（EXCL-01 不新增工作台审核 tab、EXCL-02 不做推送失败补偿、EXCL-03 雪狼内部处理不展开）
+    | 20: 
+    | 21: ### 5. 功能矩阵 — FUNC-01 新增风险
+    | 22: - 锚点：产品需求说明书PRD.docx:P274#5. 功能矩阵 => "新增风险" ;; 产品需求说明书PRD.docx:P281#5. 功能矩阵 => "风险内容、分类、来源、级别、处理人、审核人必填校验通过，附件选填，保存后进入待审核状态"
+    | 23: - 概要：功能编号 FUNC-01，模块 MOD-01 风险管理，使用角色测试人员在项目风险
+    | ...[truncated 481 chars]
+  TOOL[read] status=completed
+    title: session-20261130-152307/scope/resources-index.md
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/scope/resources-index.md", "offset": 67, "limit": 10}
+    output(1379 chars):
+    | <path>/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/scope/resources-index.md</path>
+    | <type>file</type>
+    | <content>
+    | 67: ### 用例设计 Sheet — 新增风险字段校验用例（R207-R219）
+    | 68: - 锚点：风险管理用例设计-增加业务功能.xlsx:用例设计#I208 => "验证预计风险影响字段必填校验" ;; 风险管理用例设计-增加业务功能.xlsx:用例设计#I210 => "验证风险级别字段必填校验" ;; 风险管理用例设计-增加业务功能.xlsx:用例设计#I218 => "验证审核人字段自动回显正确性"
+    | 69: - 概要：F 列为"风险管理/新增风险"，R207-R219 覆盖字段校验场景：预计风险影响文本超长 300 字截取、预计风险影响必填校验、风险级别有效值选择与必填校验、风险分类有效值选择与必填校验、风险来源有效值选择与必填校验、处理人有效值选择与必填校验、上报日期格式 YYYY-MM-DD、审核人字段自动回显不可编辑、预计风险影响文本 500 字边界
+    | 70: 
+    | 71: ### 用例设计 Sheet — 新增风险编号边界与字段用例（R279-R293）
+    | 72: - 锚点：风险管理用例设计-增加业务功能.xlsx:用例设计#F279 => "风险管理/新增风险" ;; 风险管理用例设计-增加业务功能.xlsx:用例设计#I279 => "新增风险 - 编号自动生成符合规则" ;; 风险管理用例设计-增加业务功能.xlsx:用例设计#I282 => "新增风险 - 连续新增多条风险记录" ;; 风险管理用例设计-增加业务功能.xlsx:用例设计#I293 => "新增风险 - 风险内容达到最大长度 300 字"
+    | 73: - 概要：F 列为"风险管理/新增风险"，R279-R293 覆盖编号与边界场景：编号自动生成格式为项目编号_RM+序号递增、上报时间自动记录当前时间格式 YYYY-MM-DD HH:mm:ss、风险内容含换行符和空格、连续新增多条按编号倒序显示、特殊字符处理、取消操作不保存、版本下拉仅当前项目有效版本、处理人可选范围为当前项目成员、上报人默认当前用户不可修改、风险类型均可选择与未选择校验、版本未选择校验、风险内容为空校验、风险内容超 300 字截断、风险内容满 300 字完整保存
+    | 74: 
+    | 75: ### 用例设计 Sheet — 列表展示高级搜索用例（R104-R150）
+    | 76: - 锚点：风险管理用例设计-增加业务功能.xlsx:用例设计#F104 => "风险管理/列表展示" ;; 风险管理用例设计-增加业务功能.xlsx:用例设计#I115 => "高级搜索 - 快捷搜索待审核的" ;; 风险管理用例设计-增加业务功能.xlsx:用例设计#I150 => "高级搜索 - 编号等于条件正常搜索"
+    | 
+    | (Showing lines 67-76 of 131. Use offset=77 to continue.)
+    | </content>
+  TOOL[read] status=completed
+    title: session-20261130-152307/scope/resources-index.md
+    input: {"filePath": "/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/scope/resources-index.md", "offset": 88, "limit": 10}
+    output(1246 chars):
+    | <path>/home/harness/instance/harness-workspace-root/liuyucheng/test_case/GnspDoHxnFvl5AkZ/session-20261130-152307/scope/resources-index.md</path>
+    | <type>file</type>
+    | <content>
+    | 88: - 锚点：风险管理用例设计-增加业务功能.xlsx:用例设计#I246 => "分页数据连续性与唯一性验证" ;; 风险管理用例设计-增加业务功能.xlsx:用例设计#I251 => "验证快捷搜索切换后分页" ;; 风险管理用例设计-增加业务功能.xlsx:用例设计#I260 => "模糊搜索-按风险编号部分匹配查询"
+    | 89: - 概要：F 列为"风险管理/列表展示"，R246-R261 覆盖分页与模糊搜索：分页数据连续性与唯一性按编号倒序、非法页码输入容错（0/负数/字符/超总页数）、有效页码跳转、最后一页下一页按钮置灰、第一页上一页按钮置灰、快捷搜索切换后分页重置第 1 页、快捷搜索选项高亮状态、快捷搜索与模糊搜索组合、模糊搜索条件重置、搜索后分页、无匹配结果处理、模糊搜索与快捷搜索组合、按人员姓名查询、按风险内容关键词查询、按风险编号部分匹配与精确匹配查询
+    | 90: 
+    | 91: ### Sheet1 — 功能交叉矩阵相关行（R1, R4, R8, R10）
+    | 92: - 锚点：风险管理用例设计-增加业务功能.xlsx:Sheet1#A1 => "系统功能" ;; 风险管理用例设计-增加业务功能.xlsx:Sheet1#F1 => "风险新增登记与提交" ;; 风险管理用例设计-增加业务功能.xlsx:Sheet1#A8 => "项目风险管理/风险新增" ;; 风险管理用例设计-增加业务功能.xlsx:Sheet1#F8 => "查看风险详情" ;; 风险管理用例设计-增加业务功能.xlsx:Sheet1#A10 => "项目风险管理/权限" ;; 风险管理用例设计-增加业务功能.xlsx:Sheet1#F10 => "列表展示"
+    | 93: - 概要：Sheet1 为功能交叉矩阵，R1 的 A 列为"系统功能"、F 列为"风险新增登记与提交"对应 FUNC-01；R4 的 A 列为"度量二级部看板/二级部看板"、F 列为"列表展示"对应 FUNC-02；R8 的 A 列为"项目风险管理/风险新增"、F 列为"查看风险详情"为 FUNC-02 列表展示的详情入口；R10 的 A 列为"项目风险管理/权限"、F 列为"列表展示"对应 FUNC-02 权限控制路径
+    | 94: 
+    | 95: ## 文件：前端详细设计文档.md
+    | 96: 
+    | 97: ### 1-2. 背景目标与范围界定
+    | 
+    | (Showing lines 88-97 of 131. Use offset=98 to continue.)
+    | </content>
+
+[11] assistant/material_expert-test_case finish=stop tok(total=41425,in=3261,out=532,rsn=0,cr=37632) dur=8.2s
+  TEXT (890 chars):
+    所有修复已完成，机验通过。以下是回报结论。
+    
+    ---
+    
+    ## 索引修复 R1 回报
+    
+    **产出路径**：`session-20261130-152307/scope/resources-index.md`
+    
+    **机验结论**：
+    - `machine_ok`：**true**
+    - `failures`：**0**
+    - `warnings`：**0**（无 warnings，无需处置）
+    - 检查锚点数：102，全部通过
+    
+    **变更条目与改动行号**：
+    
+    | QA 问题 | 变更类型 | 改动行号 | 变更说明 |
+    |---|---|---|---|
+    | Q-M-R1-01 | 修正 | 第 71-73 行 | 标题由"新增风险权限与边界用例（R278-R293）"改为"新增风险编号边界与字段用例（R279-R293）"；锚点新增 `F279=>"风险管理/新增风险"` 证明 F 列归属；概要删除"R278 为权限控制"错误描述，区间修正为 R279-R293 |
+    | Q-M-R1-02 | 修正 | 第 91-93 行 | 锚点新增 `F8=>"查看风险详情"`、`A10=>"项目风险管理/权限"`、`F10=>"列表展示"` 四个精准锚点；概要修正 R8 的 A 列为"项目风险管理/风险新增"且 F 列为"查看风险详情"（详情入口非 FUNC-02 本身）、R10 的 A 列为"项目风险管理/权限"且 F 列为"列表展示"对应 FUNC-02 |
+    | Q-M-R1-03 | 新增 | 第 17-19 行 | 新增 `### 5.1 表外复用与未纳入说明` 章节，含 16 个锚点（P444 拆为两段规避半角双引号、P451-P460 新旧编号映射、P536/P538-P540 已删除条目），概要覆盖完全复用说明、新旧编号映射表、未纳入事项三部分 |
+    
+    **机验修复过程**：首次机验 P444 锚点摘抄含半角双引号导致 1 条 failure，已将 P444 拆为两个锚点（摘抄分别为双引号前后不含引号的连续原文片段），复跑机验通过。
+    
+    **阻塞项**：无。

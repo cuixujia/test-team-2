@@ -1,0 +1,15 @@
+=== 原文第 57 行（机验 read_lines 读到的内容）===
+'配置 value=\\"all\\" 表示全部匹配'
+原文含反斜杠: True, 含引号: True
+
+=== 模型逻辑层锚点（json.dumps 之前，裸字符）===
+正例: 'config.md:57 => "value=\\"all\\" 表示全部匹配"'
+反例: 'config.md:57 => "value="all" 表示全部匹配"'
+
+=== json.dumps 落盘字节（正例）——注意反斜杠被转成 \\ 、引号被转成 \" ===
+config.md:57 => \"value=\\\"all\\\" 表示全部匹配\""]]}
+
+=== 正例(反斜杠照抄) 机验 ok=True failures=0 ===
+
+=== 反例(反斜杠被修掉) 机验 ok=False failures=1 ===
+  备注: C:\Users\24221\AppData\Local\Temp\tmpxry9_i8h\config.md: 行57-57内未匹配到摘抄

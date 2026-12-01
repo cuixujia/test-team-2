@@ -1,0 +1,109 @@
+##### material索引修复R1 (trace_dd4a1f770f.txt) #####
+
+>>> [01] assistant/material_expert-test_case finish=tool-calls tok(total=16119,in=630,out=129,rsn=0,cr=15360) dur=3.0s
+  TEXT>>
+  我将开始执行索引修复任务。首先并行加载 quality-check skill 和读取所有必需文件。
+  TOOL[skill] status=completed
+  TOOL[read] status=completed
+  TOOL[read] status=completed
+
+>>> [02] assistant/material_expert-test_case finish=tool-calls tok(total=28833,in=12765,out=196,rsn=0,cr=15872) dur=4.5s
+  TEXT>>
+  我已读取索引文件和 briefing。现在需要读取 xlsx 和 docx 原文来核对遗漏内容。先用 office 标准命令获取结构信息。
+  TOOL[bash] status=completed
+  TOOL[bash] status=completed
+
+>>> [03] assistant/material_expert-test_case finish=tool-calls tok(total=30834,in=2075,out=343,rsn=0,cr=28416) dur=13.8s
+  TEXT>>
+  现在我需要核对三个 QA 问题。先并行读取 xlsx 用例设计 Sheet 中 F 列为"风险管理/新增风险"的所有行（用 --search 定位），以及 Sheet1 的 R8/R10 行内容，和 PRD 5.1 表外复用章节（P443-P563）。
+  TOOL[bash] status=completed
+  TOOL[bash] status=completed
+  TOOL[bash] status=completed
+
+>>> [04] assistant/material_expert-test_case finish=tool-calls tok(total=33653,in=2966,out=223,rsn=0,cr=30464) dur=5.2s
+  TEXT>>
+  现在我有了所有需要的信息。让我分析三个 QA 问题：
+  
+  **Q-M-R1-01**：用例设计 Sheet 中 F 列为"风险管理/新增风险"的行有：R64-R71、R207-R219、R279-R293。但索引中现有条目是 R64-R71、R207-R219、R278-R293。注意 R278 的 F 列不是"风险管理/新增风险"（搜索结果从 F279 开始），而索引标题写的是 R278-R293。让我读取 R278 确认。
+  TOOL[bash] status=completed
+
+>>> [05] assistant/material_expert-test_case finish=tool-calls tok(total=36398,in=647,out=2471,rsn=0,cr=33280) dur=23.5s
+  TEXT>>
+  R278 的 F 列是"风险管理/权限控制"，不是"风险管理/新增风险"。所以索引中"R278-R293"区间标题有误，应从 R279 开始。
+  
+  现在我来综合分析三个问题的修复方案：
+  
+  1. **Q-M-R1-01**：F 列为"风险管理/新增风险"的行实际有 R64-R71、R207-R219、R279-R293（三个非连续区间）。索引现有三段：R64-R71（正确）、R207-R219（正确）、R278-R293（错误，R278 不是新增风险）。需要修正 R278→R279，并修正概要中关于 R278 为权限控制的描述。
+  
+  2. **Q-M-R1-02**：Sheet1 中 R8 的 A 列为"项目风险管理/风险新增"、F 列为"查看风险详情"；R10 的 A 列为"项目风险管理/权限"、F 列为"列表展示"。索引概要描述 R8 的 F 列为"查看风险详情"对应 FUNC-02（错误，查看详情不是 FUNC-02 列表展示），R10 的 F 列为"列表展示"（正确但概要说"对应 FUNC-02"时需确认 A 列）。需要修正锚点和概要。
+  
+  3. **Q-M-R1-03**：PRD 5.1 表外复用与未纳入说明（P443-P562）未被索引收录，需补入。
+  
+  现在执行修复，在同一批次内完成所有 edit：
+  TOOL[edit] status=completed
+  TOOL[edit] status=completed
+  TOOL[edit] status=completed
+
+>>> [06] assistant/material_expert-test_case finish=tool-calls tok(total=36592,in=2628,out=172,rsn=0,cr=33792) dur=8.0s
+  TEXT>>
+  三处修改已全部完成。现在执行机验：
+  TOOL[bash] status=completed
+
+>>> [07] assistant/material_expert-test_case finish=tool-calls tok(total=37003,in=473,out=178,rsn=0,cr=36352) dur=5.2s
+  TEXT>>
+  机验发现 P444 锚点的摘抄中包含了半角双引号（原文中"完全复用"使用了双引号）。根据锚点格式规则，docx 摘抄不得含半角双引号。我需要将这个锚点拆分为不含双引号的部分，或者使用不含双引号的原文段落。
+  
+  让我查看 P444 的完整原文，找到不含双引号的摘抄片段：
+  TOOL[bash] status=completed
+
+>>> [08] assistant/material_expert-test_case finish=tool-calls tok(total=37559,in=472,out=479,rsn=0,cr=36608) dur=7.9s
+  TEXT>>
+  P444 原文中有半角双引号 `"完全复用"`。我需要把摘抄改为不含双引号的连续片段。可以将摘抄截取到双引号之前的部分，但这不是连续原文。更好的做法是拆成两个锚点：摘抄双引号前后的片段。
+  
+  但原文是连续的一整段，拆开后各自仍需是连续原文且可逐字检索。让我取不含双引号的子串：
+  
+  - 前半段：`完全复用的存量功能：本次召回未发现一体化测试平台（SYS_NEBULA）内可直接复用的项目风险管理存量功能，因此第五章矩阵中不存在`
+  - 后半段：`条目。所有 17 项功能均为新增或调整。`
+  
+  这两段都是原文中连续可检索的子串。我来修复：
+  TOOL[edit] status=completed
+
+>>> [09] assistant/material_expert-test_case finish=tool-calls tok(total=37735,in=705,out=166,rsn=0,cr=36864) dur=10.1s
+  TEXT>>
+  重新跑机验：
+  TOOL[bash] status=completed
+
+>>> [10] assistant/material_expert-test_case finish=tool-calls tok(total=38037,in=462,out=199,rsn=0,cr=37376) dur=6.3s
+  TEXT>>
+  机验通过。让我读取最终文件确认改动行号：
+  TOOL[read] status=completed
+  TOOL[read] status=completed
+  TOOL[read] status=completed
+
+>>> [11] assistant/material_expert-test_case finish=stop tok(total=41425,in=3261,out=532,rsn=0,cr=37632) dur=8.2s
+  TEXT>>
+  所有修复已完成，机验通过。以下是回报结论。
+  
+  ---
+  
+  ## 索引修复 R1 回报
+  
+  **产出路径**：`session-20261130-152307/scope/resources-index.md`
+  
+  **机验结论**：
+  - `machine_ok`：**true**
+  - `failures`：**0**
+  - `warnings`：**0**（无 warnings，无需处置）
+  - 检查锚点数：102，全部通过
+  
+  **变更条目与改动行号**：
+  
+  | QA 问题 | 变更类型 | 改动行号 | 变更说明 |
+  |---|---|---|---|
+  | Q-M-R1-01 | 修正 | 第 71-73 行 | 标题由"新增风险权限与边界用例（R278-R293）"改为"新增风险编号边界与字段用例（R279-R293）"；锚点新增 `F279=>"风险管理/新增风险"` 证明 F 列归属；概要删除"R278 为权限控制"错误描述，区间修正为 R279-R293 |
+  | Q-M-R1-02 | 修正 | 第 91-93 行 | 锚点新增 `F8=>"查看风险详情"`、`A10=>"项目风险管理/权限"`、`F10=>"列表展示"` 四个精准锚点；概要修正 R8 的 A 列为"项目风险管理/风险新增"且 F 列为"查看风险详情"（详情入口非 FUNC-02 本身）、R10 的 A 列为"项目风险管理/权限"且 F 列为"列表展示"对应 FUNC-02 |
+  | Q-M-R1-03 | 新增 | 第 17-19 行 | 新增 `### 5.1 表外复用与未纳入说明` 章节，含 16 个锚点（P444 拆为两段规避半角双引号、P451-P460 新旧编号映射、P536/P538-P540 已删除条目），概要覆盖完全复用说明、新旧编号映射表、未纳入事项三部分 |
+  
+  **机验修复过程**：首次机验 P444 锚点摘抄含半角双引号导致 1 条 failure，已将 P444 拆为两个锚点（摘抄分别为双引号前后不含引号的连续原文片段），复跑机验通过。
+  
+  **阻塞项**：无。
