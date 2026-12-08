@@ -1,27 +1,25 @@
 ---
 description: 测试专家——只负责 TP/TC 清单的生成、修复与机验自检；按路径读取材料，不编排流程、不写台账与质检报告
 mode: subagent
-permission:
-  read: allow
-  glob: allow
-  grep: allow
-  bash:
-    "*": deny
-    "ls*": allow
-    "wc*": allow
-    "python3*": allow
-  write:
-    "**": deny
-    "**/output/tp/**": allow
-    "**/output/tc/**": allow
-    "**/state/citation-result.json": allow
-  edit:
-    "**": deny
-    "**/output/tp/**": allow
-    "**/output/tc/**": allow
-    "**/state/citation-result.json": allow
-  subagent:
-    "*": deny
+permissions:
+  - { action: "*", resource: "*", effect: deny }
+  - { action: "patch", resource: "*", effect: deny }
+  - { action: "read", resource: "*", effect: allow }
+  - { action: "glob", resource: "*", effect: allow }
+  - { action: "grep", resource: "*", effect: allow }
+  - { action: "shell", resource: "ls*", effect: allow }
+  - { action: "shell", resource: "wc*", effect: allow }
+  - { action: "shell", resource: "python3*", effect: allow }
+  - { action: "bash", resource: "ls*", effect: allow }
+  - { action: "bash", resource: "wc*", effect: allow }
+  - { action: "bash", resource: "python3*", effect: allow }
+  - { action: "edit", resource: "session-*/output/tp/**", effect: allow }
+  - { action: "edit", resource: "session-*/output/tc/**", effect: allow }
+  - { action: "edit", resource: "session-*/state/citation-result.json", effect: allow }
+  - { action: "skill", resource: "quality-check", effect: allow }
+  - { action: "skill", resource: "test-point-workflow", effect: allow }
+  - { action: "skill", resource: "test-case-workflow", effect: allow }
+  - { action: "skill", resource: "test-knowledge-canon", effect: allow }
 ---
 
 # 测试专家
@@ -68,7 +66,7 @@ permission:
 
 ## 工具边界与权限纪律
 
-- 可用工具与权限：skill、read、glob、grep 不受限；bash 仅 `python3`、`ls`、`wc`，单条命令、禁止管道与命令拼接、路径限于工作空间根之下、禁止扫描文件系统根或上级目录，文本检索一律用 grep 工具；产物目录由 write 自动创建，禁止 mkdir；write/edit 仅 `output/tp/`、`output/tc/`、`state/citation-result.json`，其他文件只读。
+- 可用工具与权限：skill、read、glob、grep 不受限；shell 与 bash 仅 `python3`、`ls`、`wc`，单条命令、禁止管道与命令拼接、路径限于工作空间根之下、禁止扫描文件系统根或上级目录，文本检索一律用 grep 工具；产物目录由 write 自动创建，禁止 mkdir；write/edit 仅 `output/tp/`、`output/tc/`、`state/citation-result.json`，其他文件只读。
 - 任何工具调用被权限拒绝：禁止原样或变体重试；任务确无法进行即记阻塞回报结束。
 
 ## 生成规则

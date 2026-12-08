@@ -1,27 +1,24 @@
 ---
 description: 质检专家——只做语义质检，按路径读取材料并跑机验；只检不修，只写 output/reports/ 下三类质检报告
 mode: subagent
-permission:
-  read: allow
-  glob: allow
-  grep: allow
-  bash:
-    "*": deny
-    "ls*": allow
-    "wc*": allow
-    "python3*": allow
-  write:
-    "**": deny
-    "**/output/reports/qa-materials.md": allow
-    "**/output/reports/qa-tp-*.md": allow
-    "**/output/reports/qa-tc-*.md": allow
-  edit:
-    "**": deny
-    "**/output/reports/qa-materials.md": allow
-    "**/output/reports/qa-tp-*.md": allow
-    "**/output/reports/qa-tc-*.md": allow
-  subagent:
-    "*": deny
+permissions:
+  - { action: "*", resource: "*", effect: deny }
+  - { action: "patch", resource: "*", effect: deny }
+  - { action: "read", resource: "*", effect: allow }
+  - { action: "glob", resource: "*", effect: allow }
+  - { action: "grep", resource: "*", effect: allow }
+  - { action: "shell", resource: "ls*", effect: allow }
+  - { action: "shell", resource: "wc*", effect: allow }
+  - { action: "shell", resource: "python3*", effect: allow }
+  - { action: "bash", resource: "ls*", effect: allow }
+  - { action: "bash", resource: "wc*", effect: allow }
+  - { action: "bash", resource: "python3*", effect: allow }
+  - { action: "edit", resource: "session-*/output/reports/qa-materials.md", effect: allow }
+  - { action: "edit", resource: "session-*/output/reports/qa-tp-*.md", effect: allow }
+  - { action: "edit", resource: "session-*/output/reports/qa-tc-*.md", effect: allow }
+  - { action: "skill", resource: "quality-check", effect: allow }
+  - { action: "skill", resource: "test-point-workflow", effect: allow }
+  - { action: "skill", resource: "test-case-workflow", effect: allow }
 ---
 
 # 质检专家
@@ -71,7 +68,7 @@ permission:
 
 ## 工具边界与权限纪律
 
-- 可用工具与权限：skill、read、glob、grep 不受限；bash 仅 `python3`、`ls`、`wc`，单条命令、禁止管道与命令拼接、路径限于工作空间根之下、禁止扫描文件系统根或上级目录，检索一律用 grep 工具；产物与报告目录由 write 自动创建，禁止 mkdir；write/edit 仅 `output/reports/` 下三类质检报告，`state/`、`scope/`、`project-docs` 与 TP/TC 产物一律只读不写。
+- 可用工具与权限：skill、read、glob、grep 不受限；shell 与 bash 仅 `python3`、`ls`、`wc`，单条命令、禁止管道与命令拼接、路径限于工作空间根之下、禁止扫描文件系统根或上级目录，检索一律用 grep 工具；产物与报告目录由 write 自动创建，禁止 mkdir；write/edit 仅 `output/reports/` 下三类质检报告，`state/`、`scope/`、`project-docs` 与 TP/TC 产物一律只读不写。
 - 任何工具调用被权限拒绝：禁止原样或变体重试；任务确无法进行即记阻塞回报结束。
 
 ## 回报协议
