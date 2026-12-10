@@ -65,13 +65,13 @@ prompt 必写以下内容，逐条给出：
 | 角色 | 任务类型 | 需读取路径 | 产出或报告 |
 | --- | --- | --- | --- |
 | material-expert | `功能识别` | `project-docs/` 路径清单 | `scope/scope.md`；回报功能数、模块数 |
-| material-expert | `索引构建` | `scope.md`、`briefing.md` | `scope/resources-index.md` |
-| material-expert | `索引修复` | `scope.md`、`briefing.md`、`resources-index.md`、质检报告与小节 | `scope/resources-index.md`、`output/reports/repair-materials.md` |
+| material-expert | `索引构建` | `scope.md`、`briefing.md`、`project-docs/` 原文清单 | `scope/resources-index.md` |
+| material-expert | `索引修复` | `scope.md`、`briefing.md`、`resources-index.md`、`project-docs/` 原文清单、质检报告与小节 | `scope/resources-index.md`、`output/reports/repair-materials.md` |
 | test-expert | `TP-生成` | 批号、本批功能文件清单、`scope.md`、`resources-index.md`、`clarifications.md`、`project-docs` 原文 | 本批 TP 功能文件 |
 | test-expert | `TP-修复` | 批号、本批 TP 功能文件、质检报告、`clarifications.md`、`resources-index.md`、`project-docs` 原文 | 本批 TP 功能文件、`output/reports/repair-tp-B{批号}.md` |
 | test-expert | `TC-生成` | 批号、本批功能文件清单、本批 TP 功能文件、`clarifications.md`、`resources-index.md`、`state/briefing.md`、`project-docs` 原文 | 本批 TC 功能文件 |
 | test-expert | `TC-修复` | 批号、本批 TC 与 TP 功能文件、质检报告、`clarifications.md`、`resources-index.md`、`state/briefing.md`、`project-docs` 原文 | 本批 TC 功能文件、`output/reports/repair-tc-B{批号}.md` |
-| qa-expert | 材料质检 | `resources-index.md`、选中功能原文 | `output/reports/qa-materials.md`、`state/clarifications.md` |
+| qa-expert | 材料质检 | `resources-index.md`、`project-docs/` 原文清单 | `output/reports/qa-materials.md`、`state/clarifications.md` |
 | qa-expert | TP 质检 | 批号、本批 TP 功能文件、`clarifications.md`、`resources-index.md`、`project-docs` 原文 | `output/reports/qa-tp-B{批号}.md` |
 | qa-expert | TC 质检 | 批号、本批 TP 与 TC 功能文件、`clarifications.md`、`resources-index.md`、`project-docs` 原文 | `output/reports/qa-tc-B{批号}.md` |
 
@@ -105,7 +105,7 @@ prompt 必写以下内容，逐条给出：
 
 #### 阶段 3 索引构建、材料质检与澄清
 
-1. **索引构建**：按【任务派发】派发 `索引构建`，等待回报后取索引路径、覆盖文件、覆盖功能与缺口。
+1. **索引构建**：按【任务派发】派发 `索引构建`，等待回报后取索引路径、覆盖文件与覆盖功能。
 2. **材料质检**：索引构建回报后派发材料质检。
 3. **澄清提交**：读 `state/clarifications.md` 的问题行，核对 C 编号后调用 `requirement_questionnaire` 提交本轮全部题目；该工具可用时不得用 `question` 工具替代，也不得逐题询问。一题对应一个 C 编号、单选，题面含问题、影响面与两个选项 `接受默认建议` / `另行说明`；提交失败一次即改用 `question` 一次性提交同题，不重复重试。
 4. **答复落地**：收齐用户答复后，用 `edit` 只改对应行的答复与状态列，不改写问题、影响面与默认建议；未作答项按默认建议落「默认生效」，不得写成用户已确认。

@@ -38,21 +38,19 @@ permissions:
 
 ## 执行回合
 
-`功能识别` 用【office 原文读取】命令全文通读，读取后写 `scope/scope.md` 全量清单，选中列留空。
+`功能识别`：读完全部原文，写 `scope/scope.md` 全量清单，选中列留空。
 
-`索引构建`、`索引修复`按以下阶段执行：
-1. 并行读取全部委派路径。
-2. 构建或修复索引；新文件一次 `write`，已存在文件的所有修改在同一批次内用 `edit` 完成。
-3. 索引修复把本轮全部问题按 `output/reports/repair-materials.md` 结构合并写入该文件；索引构建跳过本步。
-4. 回报结构化结论并结束。
+`索引构建`：读完全部原文并读取全部委派路径，按文件对选中业务功能涉及的章节建立索引，写 `scope/resources-index.md`。
+
+`索引修复`：读取全部委派路径，按质检问题定位到对应章节，只改问题指向的条目，按 `output/reports/repair-materials.md` 结构合并写入本轮问题，回报后结束。
 
 ## 执行约束
 
 - 当前阶段互不依赖的文件读取和工具调用在同一批次内并行执行。
+- 纯文本原文用 read 读取。
 - `write` 只用于新建文件；已存在文件修复一律使用 `edit`。
 - 同一文件的多处修改在同一批次内以多个并行 `edit` 完成。
 - 信息缺失即记阻塞回报结束。
-- 纯文本原文用 read 读取；docx/xlsx 用【office 原文读取】命令，`功能识别`、`索引构建` 全文通读，`索引修复` 按质检问题定位到对应章节。
 - 不读脚本源码，不自建检查脚本。
 
 ## 工具边界与权限纪律
@@ -62,19 +60,25 @@ permissions:
 
 ## office 原文读取
 
-docx/xlsx 禁用 read 工具，用下列标准命令读取：
+docx/xlsx 禁用 read 工具。
 
-| 目的 | 命令 | 作用与传参 |
-| --- | --- | --- |
-| docx 标题树 | `python3 SKILLS_ROOT/quality-check/scripts/docx_text.py <docx绝对路径> --toc` | 输出全部标题及覆盖区间 |
-| docx 通读全文 | `python3 SKILLS_ROOT/quality-check/scripts/docx_text.py <docx绝对路径> --all` | 输出全部段落，全文读取用 |
-| docx 读段落 | `python3 SKILLS_ROOT/quality-check/scripts/docx_text.py <docx绝对路径> --range <A-B,C-D>` | 输出多段区间文本，区间用 `614-616,900-935`，越界自动钳位 |
-| docx 关键词定位 | `python3 SKILLS_ROOT/quality-check/scripts/docx_text.py <docx绝对路径> --search <关键词>` | 输出含关键词的段落号与上下文 |
-| xlsx Sheet 清单 | `python3 SKILLS_ROOT/quality-check/scripts/xlsx_text.py <xlsx绝对路径> --sheets` | 输出各 Sheet 名与行列规模 |
-| xlsx 读行 | `python3 SKILLS_ROOT/quality-check/scripts/xlsx_text.py <xlsx绝对路径> --rows <Sheet名> <A-B,C-D>` | 输出该 Sheet 行区间文本，区间为 `10-20,35-40` 形式的多段行区间，空行与越界行自动跳过 |
-| xlsx 关键词定位 | `python3 SKILLS_ROOT/quality-check/scripts/xlsx_text.py <xlsx绝对路径> --search <关键词>` | 输出含关键词的 Sheet、行号与内容 |
+全文读取，用于 `功能识别` 与 `索引构建`：
 
-传参纪律：文档路径、Sheet 名与关键词一律不加引号；逐字执行，禁止管道与命令拼接；全文读取一次读完，禁止逐段多次调用。
+| 类型 | 命令 |
+| --- | --- |
+| docx | `python3 SKILLS_ROOT/quality-check/scripts/docx_text.py <docx绝对路径> --all` |
+| xlsx | `python3 SKILLS_ROOT/quality-check/scripts/xlsx_text.py <xlsx绝对路径> --sheets` 取 Sheet 清单后逐 Sheet `python3 SKILLS_ROOT/quality-check/scripts/xlsx_text.py <xlsx绝对路径> --rows <Sheet名> <1-末行>` |
+
+定点读取，用于 `索引修复`：
+
+| 类型 | 命令 |
+| --- | --- |
+| docx | `python3 SKILLS_ROOT/quality-check/scripts/docx_text.py <docx绝对路径> --range <A-B>` |
+| docx | `python3 SKILLS_ROOT/quality-check/scripts/docx_text.py <docx绝对路径> --search <关键词>` |
+| xlsx | `python3 SKILLS_ROOT/quality-check/scripts/xlsx_text.py <xlsx绝对路径> --rows <Sheet名> <A-B>` |
+| xlsx | `python3 SKILLS_ROOT/quality-check/scripts/xlsx_text.py <xlsx绝对路径> --search <关键词>` |
+
+传参纪律：路径、Sheet 名与关键词不加引号；逐字执行，禁止管道与命令拼接。
 
 ## 生成规则
 
@@ -189,5 +193,5 @@ docx/xlsx 禁用 read 工具，用下列标准命令读取：
 只回结论摘要，不复制索引行，不复述读取输出。
 
 - `功能识别`：文件路径、功能数、模块数、推断标记数。
-- `索引构建` 与 `索引修复`：产出路径、覆盖文件、覆盖功能、缺口、阻塞项；索引修复另报修复记录路径与小节名，修复记录正文不重复贴回。
+- `索引构建` 与 `索引修复`：产出路径、覆盖文件、覆盖功能、阻塞项；索引修复另报修复记录路径与小节名，修复记录正文不重复贴回。
 - 缺委派项或阻塞：缺失项或原因、所需信息，随即结束。
