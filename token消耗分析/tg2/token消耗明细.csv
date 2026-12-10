@@ -1,0 +1,24 @@
+﻿会话ID,标题,智能体,阶段,模型,主会话,消息数,助手回合,工具调用,输入,缓存读取,缓存写入,输入合计(含缓存),输出,推理,总token,缓存命中率(%),耗时(s),开始时间,状态
+ses_da54017cdffeElMAYvfQSDujfP,帮我生成测试用例,test-manager,主会话(调度),HZ2/fast,是,146,80,92,97202,4232448,0,4329650,54029,0,4383679,97.75,2769.5,2026-12-09 20:20:56,succeeded
+ses_da53fc3ecffeY6ysAv7ueTt4EL,功能识别-全量功能清单,material-expert,功能识别,HZ2/fast,否,26,22,55,94399,1293056,0,1387455,20290,0,1407745,93.20,254.0,2026-12-09 20:21:17,succeeded
+ses_da53bcfe4ffevjWE6mK1lvel3r,材料质检-R1,qa-expert,材料质检,HZ2/fast,否,9,7,11,58351,230400,0,288751,8073,0,296824,79.79,77.0,2026-12-09 20:25:36,succeeded
+ses_da537a550ffeKjtdRlQ355VvIn,"TP生成-B01(F01,F02)",test-expert,TP生成,HZ2/fast,否,48,46,76,80267,2646528,0,2726795,23495,0,2750290,97.06,264.4,2026-12-09 20:30:09,succeeded
+ses_da537a542ffeutR9KZtkmvsrvf,TP生成-B03(F05),test-expert,TP生成,HZ2/fast,否,11,9,31,53687,329216,0,382903,9133,0,392036,85.98,80.5,2026-12-09 20:30:09,succeeded
+ses_da537a54effeYhV0BPkoXdN39y,"TP生成-B02(F03,F04)",test-expert,TP生成,HZ2/fast,否,9,7,37,55842,216832,0,272674,8274,0,280948,79.52,79.2,2026-12-09 20:30:09,succeeded
+ses_da53340aeffehnqqVfMOjfz71I,TP质检-B03-R1,qa-expert,TP质检,HZ2/fast,否,16,12,24,43240,339968,0,383208,8323,0,391531,88.72,282.2,2026-12-09 20:34:57,succeeded
+ses_da53340b0ffelfHsDJmJxgbOsB,TP质检-B01-R1,qa-expert,TP质检,HZ2/fast,否,17,13,33,58020,472320,0,530340,13331,0,543671,89.06,292.8,2026-12-09 20:34:57,succeeded
+ses_da53340abffeuPxeI5sQhEmW3B,TP质检-B02-R1,qa-expert,TP质检,HZ2/fast,否,7,5,16,29687,83712,0,113399,7018,0,120417,73.82,64.8,2026-12-09 20:34:57,succeeded
+ses_da5318d6effeH1IFStSM2rZJqN,TP修复-B01-R1,test-expert,TP修复,HZ2/fast,否,9,7,26,33408,169472,0,202880,5779,0,208659,83.53,56.3,2026-12-09 20:36:48,succeeded
+ses_da5318d6cffeII8LILe5yDCd29,TP修复-B03-R1,test-expert,TP修复,HZ2/fast,否,13,11,27,41442,317952,0,359394,8122,0,367516,88.47,94.1,2026-12-09 20:36:49,succeeded
+ses_da526b996ffe02i83djjAy5yco,"TC生成-B02(F03,F04)",test-expert,TC生成,HZ2/fast,否,27,25,44,96334,1506048,0,1602382,52818,0,1655200,93.99,392.2,2026-12-09 20:48:38,succeeded
+ses_da526b998ffemgd8VSRNwH7kia,"TC生成-B01(F01,F02)",test-expert,TC生成,HZ2/fast,否,51,49,70,123807,4414720,0,4538527,49974,0,4588501,97.27,439.4,2026-12-09 20:48:38,succeeded
+ses_da526b992ffeop8VGyyDm3FfAH,TC生成-B03(F05),test-expert,TC生成,HZ2/fast,否,15,13,32,83379,714752,0,798131,35637,0,833768,89.55,260.5,2026-12-09 20:48:38,succeeded
+ses_da51fa80affei4ed1zQFisLTBj,TC质检-B01-R1,qa-expert,TC质检,HZ2/fast,否,16,12,32,108520,847104,0,955624,15147,0,970771,88.64,398.0,2026-12-09 20:56:21,succeeded
+ses_da51fa803ffe1Egb0ZTH1IykKs,TC质检-B03-R1,qa-expert,TC质检,HZ2/fast,否,19,15,42,93260,918784,0,1012044,12884,0,1024928,90.78,399.8,2026-12-09 20:56:21,succeeded
+ses_da51fa807ffewcmOWvsYidlzff,TC质检-B02-R1,qa-expert,TC质检,HZ2/fast,否,14,10,24,84884,505856,0,590740,10974,0,601714,85.63,399.1,2026-12-09 20:56:21,succeeded
+ses_da51d8a86ffeKFAywqbIrsgoH7,TC修复-B01-R1,test-expert,TC修复,HZ2/fast,否,8,6,20,77034,291328,0,368362,8025,0,376387,79.09,65.3,2026-12-09 20:58:40,succeeded
+ses_da51d8a84ffewpuEFCcnlzt2ec,TC修复-B02-R1,test-expert,TC修复,HZ2/fast,否,18,12,37,68280,623616,0,691896,11588,0,703484,90.13,302.4,2026-12-09 20:58:40,succeeded
+ses_da51d8a80ffecwT39qVKwrzH2F,TC修复-B03-R1,test-expert,TC修复,HZ2/fast,否,40,34,69,93247,2407680,0,2500927,23835,0,2524762,96.27,544.1,2026-12-09 20:58:40,interrupted
+ses_da518b58affehwfPGu5JtWfQu4,TC修复-B03-补充错别字,test-expert,TC修复,HZ2/fast,否,29,27,32,39494,804608,0,844102,6315,0,850417,95.32,134.0,2026-12-09 21:03:57,succeeded
+ses_da518b588ffeiFtinOLGTvmoas,TC修复-B02-补充方法标注,test-expert,TC修复,HZ2/fast,否,12,10,11,23883,135936,0,159819,2812,0,162631,85.06,54.6,2026-12-09 21:03:57,succeeded
+合计,,,,,,560,432,841,1537667,23502336,0,25040003,395876,0,25435879,93.86,7704.2,,
