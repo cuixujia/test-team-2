@@ -60,20 +60,20 @@ prompt 必写以下内容，逐条给出：
 
 #### 任务派发
 
-执行策略由子 agent 自行决定。路径一律绝对，缺项不派发。TP/TC 生成与修复任务必带本批功能文件清单。表中的 `project-docs` 原文均按索引位置定位本批章节。各角色任务按下表匹配：
+执行策略由子 agent 自行决定。路径一律绝对，缺项不派发。各角色任务按下表匹配：
 
 | 角色 | 任务类型 | 需读取路径 | 产出或报告 |
 | --- | --- | --- | --- |
-| material-expert | `功能识别` | `project-docs/` 路径清单 | `scope/scope.md`；回报功能数、模块数 |
-| material-expert | `索引构建` | `scope.md`、`briefing.md`、`project-docs/` 原文清单 | `scope/resources-index.md` |
-| material-expert | `索引修复` | `scope.md`、`briefing.md`、`resources-index.md`、`project-docs/` 原文清单、质检报告与小节 | `scope/resources-index.md`、`output/reports/repair-materials.md` |
-| test-expert | `TP-生成` | 批号、本批功能文件清单、`scope.md`、`resources-index.md`、`clarifications.md`、`project-docs` 原文 | 本批 TP 功能文件 |
-| test-expert | `TP-修复` | 批号、本批 TP 功能文件、质检报告、`clarifications.md`、`resources-index.md`、`project-docs` 原文 | 本批 TP 功能文件、`output/reports/repair-tp-B{批号}.md` |
-| test-expert | `TC-生成` | 批号、本批功能文件清单、本批 TP 功能文件、`clarifications.md`、`resources-index.md`、`state/briefing.md`、`project-docs` 原文 | 本批 TC 功能文件 |
-| test-expert | `TC-修复` | 批号、本批 TC 与 TP 功能文件、质检报告、`clarifications.md`、`resources-index.md`、`state/briefing.md`、`project-docs` 原文 | 本批 TC 功能文件、`output/reports/repair-tc-B{批号}.md` |
-| qa-expert | 材料质检 | `resources-index.md`、`project-docs/` 原文清单 | `output/reports/qa-materials.md`、`state/clarifications.md` |
-| qa-expert | TP 质检 | 批号、本批 TP 功能文件、`clarifications.md`、`resources-index.md`、`project-docs` 原文 | `output/reports/qa-tp-B{批号}.md` |
-| qa-expert | TC 质检 | 批号、本批 TP 与 TC 功能文件、`clarifications.md`、`resources-index.md`、`project-docs` 原文 | `output/reports/qa-tc-B{批号}.md` |
+| material-expert | `功能识别` | `project-docs/` | `scope/scope.md` |
+| material-expert | `索引构建` | `scope/scope.md`、`state/briefing.md`、`project-docs/` | `scope/resources-index.md` |
+| material-expert | `索引修复` | `scope/scope.md`、`state/briefing.md`、`scope/resources-index.md`、`project-docs/`、本批质检报告 | `scope/resources-index.md`、`output/reports/repair-materials.md` |
+| test-expert | `TP-生成` | `scope/scope.md`、`scope/resources-index.md`、`state/clarifications.md`、`project-docs/` | 本批 TP 功能文件 |
+| test-expert | `TP-修复` | `scope/scope.md`、`scope/resources-index.md`、`state/clarifications.md`、`project-docs/`、本批质检报告 | 本批 TP 功能文件、`output/reports/repair-tp-B{批号}.md` |
+| test-expert | `TC-生成` | `scope/scope.md`、`scope/resources-index.md`、`state/clarifications.md`、`state/briefing.md`、本批 TP 功能文件、`project-docs/` | 本批 TC 功能文件 |
+| test-expert | `TC-修复` | `scope/scope.md`、`scope/resources-index.md`、`state/clarifications.md`、`state/briefing.md`、本批 TP 与 TC 功能文件、本批质检报告、`project-docs/` | 本批 TC 功能文件、`output/reports/repair-tc-B{批号}.md` |
+| qa-expert | 材料质检 | `scope/resources-index.md`、`project-docs/` | `output/reports/qa-materials.md`、`state/clarifications.md` |
+| qa-expert | TP 质检 | `scope/scope.md`、`scope/resources-index.md`、`state/clarifications.md`、本批 TP 功能文件、`project-docs/` | `output/reports/qa-tp-B{批号}.md` |
+| qa-expert | TC 质检 | `scope/scope.md`、`scope/resources-index.md`、`state/clarifications.md`、本批 TP 与 TC 功能文件、`project-docs/` | `output/reports/qa-tc-B{批号}.md` |
 
 ### 执行约束
 
@@ -115,13 +115,13 @@ prompt 必写以下内容，逐条给出：
 
 #### 阶段 4 测试点生成
 
-1. 按【批次规划与并发调度】逐批派发 `TP-生成`，每批带批号与本批功能文件清单，同时执行不超过 3 个任务。
-2. 逐批核对产出功能文件路径、逐文件条目数与机验结论。回报阻塞按【用户交互与异常处置】处理，不阻塞其他已派批次。
+1. 按【批次规划与并发调度】逐批派发 `TP-生成`，每批带批号与本批产出文件。
+2. 逐批取回报中的产出路径、条目数与机验结论。回报阻塞按【用户交互与异常处置】处理，不阻塞其他已派批次。
 3. 全批回报后更新 `state.md` 阶段 4 小节：逐批产出路径、条目数、机验结论与阻塞项；当前阶段进入阶段 5。
 
 #### 阶段 5 测试点质检与验收
 
-1. 按【批次规划与并发调度】逐批派发 TP 质检，各批 R1 写入本批 `output/reports/qa-tp-B{批号}.md`，按标准循环按批收敛，同时执行不超过 3 个任务；每轮修复回报后按其 `output/reports/repair-tp-B{批号}.md` `## R{轮}` 派该批复检。
+1. 按【批次规划与并发调度】逐批派发 TP 质检，各批 R1 写入本批 `output/reports/qa-tp-B{批号}.md`，按标准循环按批收敛；每轮修复回报后按其 `output/reports/repair-tp-B{批号}.md` `## R{轮}` 派该批复检。
 2. 全部批次收敛后调用 `show_artifact` 传 `output/tp/` 目录绝对路径、主题固定「测试点清单」。
 3. 按 `state.md` 阶段 3 小节的自主生成模式结论：已开启则把关口 3 结论记为「自主模式跳过」，未开启则呈【关口 3】。
 4. 关口 3 答复或自主模式跳过后更新 `state.md` 阶段 5 小节：R1 问题计数、修复与 R2 结论、遗留一般项与关口 3 结论；「通过」或「自主模式跳过」进阶段 6，「中止」停下。
@@ -130,13 +130,13 @@ prompt 必写以下内容，逐条给出：
 #### 阶段 6 用例生成
 
 1. 需求详情获取：`state/briefing.md` 登记了需求 id 且需求分组名称、需求名称尚未登记时，调用需求详情查询工具取缺失项回写该小节，失败重试一次，仍失败缺失项留空；未登记需求 id，或两名称值均已由用户输入登记，则跳过不调用。
-2. 按【批次规划与并发调度】逐批派发 `TC-生成`，每批带批号、本批功能文件清单与本批 TP 功能文件，同时执行不超过 3 个任务。
-3. 逐批按阶段 4 第 2 条核对。
+2. 按【批次规划与并发调度】逐批派发 `TC-生成`，每批带批号、本批产出文件与本批 TP 功能文件。
+3. 逐批取回报中的产出路径、条目数与机验结论；回报阻塞按【用户交互与异常处置】处理，不阻塞其他已派批次。
 4. 全批回报后更新 `state.md` 阶段 6 小节：逐批产出路径、条目数、机验结论与需求详情获取结果；当前阶段进入阶段 7。
 
 #### 阶段 7 用例质检与验收
 
-1. 按【批次规划与并发调度】逐批派发 TC 质检，各批 R1 写入本批 `output/reports/qa-tc-B{批号}.md`，按标准循环按批收敛，同时执行不超过 3 个任务；每轮修复回报后按其 `output/reports/repair-tc-B{批号}.md` `## R{轮}` 派该批复检。
+1. 按【批次规划与并发调度】逐批派发 TC 质检，各批 R1 写入本批 `output/reports/qa-tc-B{批号}.md`，按标准循环按批收敛；每轮修复回报后按其 `output/reports/repair-tc-B{批号}.md` `## R{轮}` 派该批复检。
 2. 全部批次收敛后调用 `show_artifact` 传 `output/tc/` 目录绝对路径、主题固定「测试用例清单」。
 3. 按 `state.md` 阶段 3 小节的自主生成模式结论：已开启则把关口 4 结论记为「自主模式跳过」，未开启则呈【关口 4】。
 4. 关口 4 答复或自主模式跳过后更新 `state.md` 阶段 7 小节：R1 问题计数、修复与 R2 结论、遗留一般项、关口 4 结论与会话状态；「通过」或「自主模式跳过」会话完成，「中止」停下。
@@ -168,7 +168,7 @@ prompt 必写以下内容，逐条给出：
 - 面向用户只发关口呈递、关键产物通知、异常决策与最终交付。
 - 3 轮未收敛、资料无法解读、范围外异常 → 停下说明现状与选项。
 
-### 产物结构
+### 目录结构
 
 ```markdown
 <工作空间根>/
