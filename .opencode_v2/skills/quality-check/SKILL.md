@@ -9,8 +9,8 @@ description: 质检与机验规范——锚点格式、机验说明、各域判�
 
 ## 通用纪律
 
-- 质检等于机验加语义检。机验覆盖的格式问题不重复入报告。
-- failures 逐条记阻塞并判未收敛；warnings 本身不阻塞，但必须逐条写处置，未处置不得收敛。机验只是送检前置，不单独决定语义收敛。
+- TP 与 TC 质检等于机验加语义检。材料质检只做语义检。机验覆盖的格式问题不重复入报告。
+- TP 与 TC 域 failures 逐条记阻塞并判未收敛；warnings 本身不阻塞，但必须逐条写处置，未处置不得收敛。机验只是送检前置，不单独决定语义收敛。
 - 一般项不阻塞收敛，但须列编号并说明不影响正确性、覆盖或可定位性。
 - 报告只追加，不改写历史轮次。
 - 每个条目每个维度只判一次，思考只写结论，不复述规则。
@@ -74,8 +74,6 @@ docx/xlsx 禁用 read 工具，用下列标准命令读取：
 
 | 场景 | 命令 |
 | --- | --- |
-| 索引生成 | `python3 SKILLS_ROOT/quality-check/scripts/verify_citation.py --docs <根>/project-docs --index <会话>/scope/resources-index.md --out <会话>/state/citation-result.json` |
-| 索引质检 | `python3 SKILLS_ROOT/quality-check/scripts/verify_citation.py --docs <根>/project-docs --index <会话>/scope/resources-index.md` |
 | TP 生成 | `python3 SKILLS_ROOT/quality-check/scripts/verify_citation.py --docs <根>/project-docs --tp <会话>/output/tp/tp-{功能号1}.json --tp <会话>/output/tp/tp-{功能号2}.json --clar <会话>/state/clarifications.md --out <会话>/state/citation-result.json` |
 | TP 质检 | `python3 SKILLS_ROOT/quality-check/scripts/verify_citation.py --docs <根>/project-docs --tp <会话>/output/tp/tp-{功能号1}.json --tp <会话>/output/tp/tp-{功能号2}.json --clar <会话>/state/clarifications.md` |
 | TC 生成与修复 | `python3 SKILLS_ROOT/quality-check/scripts/verify_citation.py --docs <根>/project-docs --tp <会话>/output/tp/tp-{功能号1}.json --tc <会话>/output/tc/tc-{功能号1}.json --tp <会话>/output/tp/tp-{功能号2}.json --tc <会话>/output/tc/tc-{功能号2}.json --clar <会话>/state/clarifications.md --out <会话>/state/citation-result.json` |
@@ -83,13 +81,16 @@ docx/xlsx 禁用 read 工具，用下列标准命令读取：
 
 ## 资料域
 
-资料域只对索引质量判收敛。索引遗漏进入修复回路；待澄清问题与待澄清资料缺口只登记为澄清事项，不修改索引，不阻塞索引质量收敛。
+资料域只对索引质量判收敛。索引缺失与位置错误进入修复回路；待澄清问题与待澄清资料缺口只登记为澄清事项，不修改索引，不阻塞索引质量收敛。
 
 | 维度 | 判定要点 | 分级参考 |
 | --- | --- | --- |
-| 索引遗漏 | 选中功能相关章节、表格未收录，或锚点错误导致内容无法定位 | 阻塞 |
+| 索引缺失 | 选中功能相关章节、表格未收录 | 阻塞 |
+| 位置错误 | 位置越界、指向其他章节、无法覆盖该章节 | 阻塞 |
+| 位置粒度过细 | 一个条目超过 3 段位置，或一个功能在一个文件里超过 3 个条目，导致回读次数过多 | 一般，严重时重大 |
+| 标题层级过细 | 父标题已覆盖却拆到子标题 | 一般 |
 | 概要失真 | 概要与原文语义不一致，或信息不足以判断该节是否值得打开 | 重大 |
-| 索引冗余 | 与圈定范围明显无关的条目 | 一般 |
+| 索引冗余 | 与选中功能明显无关的条目 | 一般 |
 
 资料分类与澄清登记：
 
