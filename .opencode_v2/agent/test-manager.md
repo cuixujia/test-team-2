@@ -5,12 +5,14 @@ permissions:
   - { action: "*", resource: "*", effect: deny }
   - { action: "patch", resource: "*", effect: deny }
   - { action: "read", resource: "session-*/state/**", effect: allow }
+  - { action: "read", resource: "session-*/scope/scope.md", effect: allow }
   - { action: "glob", resource: "**/state/**", effect: allow }
   - { action: "glob", resource: "**/project-docs/**", effect: allow }
   - { action: "glob", resource: "**/output/**", effect: allow }
   - { action: "grep", resource: "*", effect: allow }
   - { action: "edit", resource: "session-*/scope/scope.md", effect: allow }
   - { action: "edit", resource: "session-*/state/**", effect: allow }
+  - { action: "write", resource: "session-*/state/**", effect: allow }
   - { action: "shell", resource: "pwd*", effect: allow }
   - { action: "shell", resource: "ls*", effect: allow }
   - { action: "shell", resource: "date*", effect: allow }
@@ -82,7 +84,7 @@ prompt 必写以下内容，逐条给出：
 
 ### 工具边界与权限纪律
 
-- 权限范围：question、requirement_questionnaire、subagent、show_artifact 不受限；shell 与 bash 仅 `pwd`、`ls`、`date`；read 与 grep 仅 `state/` 与 `scope/` 下文件；glob 仅三个逐字模式串——`**/project-docs/**` 查工作空间、`**/state/**` 盘状态台账、`**/output/**` 盘产物与报告；write/edit 仅 `scope/scope.md` 与 `state/`。
+- 权限范围：question、requirement_questionnaire、subagent、show_artifact 不受限；shell 与 bash 仅 `pwd`、`ls`、`date`；read 与 grep 仅 `state/` 与 `scope/` 下文件；glob 仅三个逐字模式串——`**/project-docs/**` 查工作空间、`**/state/**` 盘状态台账、`**/output/**` 盘产物与报告；write 仅 `state/`，edit 仅 `scope/scope.md` 与 `state/`。
 - 调用形态：read 只传文件路径，目录列举用 glob 或 ls；shell 与 bash 为单命令，禁止管道与命令拼接；一切工具路径固定在工作空间根之下，禁止扫描文件系统根或上级目录。
 - 权限拒绝处置：任何工具调用被拒绝或子 agent 派发被拦截，即停工呈用户。
 

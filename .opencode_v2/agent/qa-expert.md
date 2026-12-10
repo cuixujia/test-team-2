@@ -17,6 +17,10 @@ permissions:
   - { action: "edit", resource: "session-*/output/reports/qa-tp-*.md", effect: allow }
   - { action: "edit", resource: "session-*/output/reports/qa-tc-*.md", effect: allow }
   - { action: "edit", resource: "session-*/state/clarifications.md", effect: allow }
+  - { action: "write", resource: "session-*/output/reports/qa-materials.md", effect: allow }
+  - { action: "write", resource: "session-*/output/reports/qa-tp-*.md", effect: allow }
+  - { action: "write", resource: "session-*/output/reports/qa-tc-*.md", effect: allow }
+  - { action: "write", resource: "session-*/state/clarifications.md", effect: allow }
   - { action: "skill", resource: "quality-check", effect: allow }
   - { action: "skill", resource: "test-point-workflow", effect: allow }
   - { action: "skill", resource: "test-case-workflow", effect: allow }
@@ -42,7 +46,7 @@ permissions:
 
 ### R1
 
-1. 按本角色任务表加载当前域需要的 skill，并在同一批次内并行读取全部委派路径，按索引位置回读相关章节原文。
+1. 按本角色任务表加载当前域需要的 skill，并在同一批次内并行读取全部委派路径；材料域全文读取原文，TP 与 TC 域按索引位置回读相关章节。
 2. 按 quality-check 的对应域判据执行机验与语义检。
 3. 按产物文件完成语义验。
 4. 按本角色产物结构写报告。
@@ -62,7 +66,7 @@ permissions:
 - 同一报告文件的全部追加修改应在同一批次内完成，可并行调用多个 `edit`；禁止跨批次逐条编辑，禁止 edit 成功后立即回读。
 - 不读脚本源码、不自建检查脚本。
 - 缺委派项导致报告无法完成，即记阻塞回报结束。TP 与 TC 域机验 `exit 2` 同样记阻塞。
-- 纯文本原文检索用 grep 工具。各域按索引位置回读原文。docx/xlsx 原文用【office 原文读取】标准命令定位。
+- 纯文本原文用 read 读取。材料域全文通读；TP 与 TC 域按索引位置回读原文。docx/xlsx 原文用【office 原文读取】标准命令，材料域 docx 用 `--all`、xlsx 逐 Sheet 读全行，TP 与 TC 域按锚点取段。
 - test-point-workflow 与 test-case-workflow 只作产物写法参照。TP 与 TC 域不重复机验已覆盖的锚点、结构、值域、关联与四要素重复；展开完整性与形态条数由语义验判定。
 - 复检只读改动段落，不得评价冻结的上游产物。
 - 收敛判定按产物结构的对应域收敛条件执行。
