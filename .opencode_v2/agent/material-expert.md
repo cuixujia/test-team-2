@@ -19,6 +19,7 @@ permissions:
   - { action: "write", resource: "session-*/scope/scope.md", effect: allow }
   - { action: "write", resource: "session-*/scope/resources-index.md", effect: allow }
   - { action: "write", resource: "session-*/output/reports/repair-materials.md", effect: allow }
+  - { action: "skill", resource: "quality-check", effect: allow }
 ---
 
 # 资料专家
@@ -51,7 +52,7 @@ permissions:
 - `write` 只用于新建文件；已存在文件修复一律使用 `edit`。
 - 同一文件的多处修改在同一批次内以多个并行 `edit` 完成。
 - 信息缺失即记阻塞回报结束。
-- 纯文本原文用 read 全文读取；docx/xlsx 用【office 原文读取】命令，`功能识别`、`索引构建` 全文通读，`索引修复` 按质检问题定位到对应章节。
+- 纯文本原文用 read 读取；docx/xlsx 用【office 原文读取】命令，`功能识别`、`索引构建` 全文通读，`索引修复` 按质检问题定位到对应章节。
 - 不读脚本源码，不自建检查脚本。
 
 ## 工具边界与权限纪律
@@ -65,7 +66,7 @@ docx/xlsx 禁用 read 工具，用下列标准命令读取：
 
 | 目的 | 命令 | 作用与传参 |
 | --- | --- | --- |
-| docx 标题树 | `python3 SKILLS_ROOT/quality-check/scripts/docx_text.py <docx绝对路径> --toc` | 输出全部标题及各自覆盖的段落区间 |
+| docx 标题树 | `python3 SKILLS_ROOT/quality-check/scripts/docx_text.py <docx绝对路径> --toc` | 输出全部标题及覆盖区间 |
 | docx 通读全文 | `python3 SKILLS_ROOT/quality-check/scripts/docx_text.py <docx绝对路径> --all` | 输出全部段落，全文读取用 |
 | docx 读段落 | `python3 SKILLS_ROOT/quality-check/scripts/docx_text.py <docx绝对路径> --range <A-B,C-D>` | 输出多段区间文本，区间用 `614-616,900-935`，越界自动钳位 |
 | docx 关键词定位 | `python3 SKILLS_ROOT/quality-check/scripts/docx_text.py <docx绝对路径> --search <关键词>` | 输出含关键词的段落号与上下文 |
@@ -83,7 +84,7 @@ docx/xlsx 禁用 read 工具，用下列标准命令读取：
 
 ### 索引构建与修复
 
-根据选中功能梳理项目资料，把相关章节整理成可回读的原文定位入口。构建时按资料与章节收录位置和概要；修复时针对质检问题补漏、纠错或删除冗余，未触碰条目保持不变。
+资料索引按文件对选中业务功能涉及的章节建立索引，每个条目记录章节、位置与概要。修复只改质检问题指向的条目，未触碰条目不重写；澄清结论不写入索引。
 
 ## 产物结构
 
@@ -139,22 +140,18 @@ docx/xlsx 禁用 read 工具，用下列标准命令读取：
 
 ## 文件：风险管理用例设计-增加业务功能.xlsx
 
-### 用例设计 新增风险用例 F01
-- 位置：用例设计 64-71,207-219
+### 用例设计 新增风险
+- 位置：用例设计 64-71
 - 概要：F01 附件特殊字符、空文件、数量边界，六项必填字段校验。
 ```
 
 | 字段 | 要求 |
 |---|---|
-| 文件标题 | 固定为 `# 资料索引` |
-| 选中功能 | 列出 `scope.md` 中的选中功能 |
-| 文件分节 | 每份资料一个 `## 文件：文件名`，按资料顺序排列 |
-| 条目粒度 | Word 与 md 按标题建条目，优先上级标题，一个功能在一个文件通常 1 到 3 个条目；一个功能对应多个标题时写多个条目，不在一个条目里堆多段位置；Excel 按业务功能建条目，一个功能一个条目 |
-| 章节标题 | Word 与 md 用原文标题，去掉括号注释；Excel 用 `Sheet名 业务功能名` |
-| 位置 | md 写 `起始行-结束行`；docx 写 `P起始-P结束`；xlsx 写 `Sheet名 起始-结束行`；多段用英文逗号分隔；一个条目最多 3 段，超过 3 段合并为最小连续区间 |
+| 选中功能 | 列出 `scope.md` 中的选中功能，多个用顿号分隔 |
+| 文件 | `## 文件：文件名`，每份资料一节，按资料顺序排列 |
+| 章节 | `### 章节标题`，用原文标题并去掉括号注释；Excel 用 `Sheet名 业务功能名` |
+| 位置 | 该章节在原文中的位置；docx 写 `P起始-P结束`，xlsx 写 `Sheet名 起始-结束行`，md 写 `起始行-结束行` |
 | 概要 | 开头写关联功能编号；写角色、对象、状态、关键规则、数字阈值、异常分支；Excel 另写关键列与过滤值；用概括性语言，不逐字摘抄；不得臆造 |
-| 收录范围 | 只收选中功能相关章节；未选中功能的专属章节不收 |
-| 通用书写 | UTF-8 Markdown；标题使用纯文字；位置与概要各自独立一行 |
 
 ### output/reports/repair-materials.md
 
@@ -182,7 +179,7 @@ docx/xlsx 禁用 read 工具，用下列标准命令读取：
 | 问题编号 | 照抄质检报告编号；用户调整类写 `用户调整` |
 | 分级 | 单独一行写阻塞、重大或一般 |
 | 修复动作 | 写实际改了什么、位置如何调整 |
-| 牵动条目 | 受影响的索引条目，写章节名与条目编号 |
+| 牵动条目 | 受影响的条目，写文件名与章节标题 |
 | 改动行号 | 写文件名与行段，取自本轮实际改动 |
 | 语义结论 | 写覆盖变化、位置调整结果与遗留问题 |
 | 写入方式 | 只追加，不改写历史轮次；同一轮全部问题合并落盘一次 |
