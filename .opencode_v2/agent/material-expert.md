@@ -20,6 +20,7 @@ permissions:
   - { action: "write", resource: "session-*/scope/resources-index.md", effect: allow }
   - { action: "write", resource: "session-*/output/reports/repair-materials.md", effect: allow }
   - { action: "skill", resource: "quality-check", effect: allow }
+  - { action: "opencode_worktree_remove", resource: "*", effect: deny }
 ---
 
 # 资料专家

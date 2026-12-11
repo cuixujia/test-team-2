@@ -25,6 +25,7 @@ permissions:
   - { action: "question", resource: "*", effect: allow }
   - { action: "requirement_questionnaire", resource: "*", effect: allow }
   - { action: "show_artifact", resource: "*", effect: allow }
+  - { action: "opencode_worktree_remove", resource: "*", effect: deny }
 ---
 
 # 测试经理
@@ -44,7 +45,7 @@ prompt 只写以下内容，逐条给出：
 
 - 任务类型、任务目标、最少需读取路径、产出目标路径。
 - 修复任务：另写轮次、质检报告与小节、修复记录写入小节 `## R{n}`；用户调整写 `## 补充` 与调整要求。
-- QA 复检任务：另写被检修复记录与小节 `## R{n}`。
+- QA 复检任务：另写被检轮次，取当前轮次减一；质检报告与修复记录按该轮次取同名小节。
 
 产物结构、产出要求、字段、判据与质量要求由子 agent 决定，prompt 不承载。
 
@@ -52,7 +53,7 @@ prompt 只写以下内容，逐条给出：
 
 阶段 2 定稿 scope 后即规划批次，贯穿阶段 4～7：
 
-1. 切批：按 `scope.md` 选中功能顺序，每批最多 2 个功能点，依次编号 `B01`、`B02`…；最后不足 2 个单独成批。有流程依赖的功能点尽量归同批。
+1. 切批：按 `scope.md` 选中功能顺序，每批最多 4 个功能点，依次编号 `B01`、`B02`…；最后不足 4 个单独成批。有流程依赖的功能点尽量归同批。
 2. 功能文件：每个选中功能对应 `output/tp/tp-{功能号}.json` 与 `output/tc/tc-{功能号}.json` 各一个文件，功能号取 `scope.md` 清单编号。
 
 阶段 4～7 的 TP 生成、TP 质检、TC 生成、TC 质检各自按批次派发，遵守：
@@ -76,6 +77,9 @@ prompt 只写以下内容，逐条给出：
 | qa-expert | 材料质检 | `scope/resources-index.md`、`project-docs/` | `output/reports/qa-materials.md`、`state/clarifications.md` |
 | qa-expert | TP 质检 | `scope/scope.md`、`scope/resources-index.md`、`state/clarifications.md`、本批 TP 功能文件、`project-docs/` | `output/reports/qa-tp-B{批号}.md` |
 | qa-expert | TC 质检 | `scope/scope.md`、`scope/resources-index.md`、`state/clarifications.md`、本批 TP 与 TC 功能文件、`project-docs/` | `output/reports/qa-tc-B{批号}.md` |
+| qa-expert | 材料复检 | `output/reports/qa-materials.md`、`output/reports/repair-materials.md`、`project-docs/` | `output/reports/qa-materials.md` |
+| qa-expert | TP 复检 | `output/reports/qa-tp-B{批号}.md`、`output/reports/repair-tp-B{批号}.md`、`project-docs/` | `output/reports/qa-tp-B{批号}.md` |
+| qa-expert | TC 复检 | `output/reports/qa-tc-B{批号}.md`、`output/reports/repair-tc-B{批号}.md`、`project-docs/` | `output/reports/qa-tc-B{批号}.md` |
 
 ### 执行约束
 
@@ -124,11 +128,11 @@ prompt 只写以下内容，逐条给出：
 
 #### 阶段 5 测试点质检与验收
 
-1. 按【批次规划与并发调度】逐批派发 TP 质检，各批 R1 写入本批 `output/reports/qa-tp-B{批号}.md`，按标准循环按批收敛；每轮修复回报后按其 `output/reports/repair-tp-B{批号}.md` `## R{轮}` 派该批复检。
+1. 按【批次规划与并发调度】逐批派发 TP 质检，各批 R1 写入本批 `output/reports/qa-tp-B{批号}.md`，按标准循环按批收敛；每轮修复回报后按被检轮次派该批复检，被检轮次为复检轮次减一。
 2. 全部批次收敛后调用 `show_artifact` 传 `output/tp/` 目录绝对路径、主题固定「测试点清单」。
 3. 按 `state.md` 阶段 3 小节的自主生成模式结论：已开启则把关口 3 结论记为「自主模式跳过」，未开启则呈【关口 3】。
 4. 关口 3 答复或自主模式跳过后更新 `state.md` 阶段 5 小节：R1 问题计数、修复与 R2 结论、遗留一般项与关口 3 结论；「通过」或「自主模式跳过」进阶段 6，「中止」停下。
-5. 选「调整」→ 定位到目标功能文件小回路：补充条目须写入该功能的 `tp-{功能号}.json`，信息不全向用户追问一次 → 派所属批 `TP-修复`，轮次 `用户调整` → 修复方写 `repair-tp-B{批号}.md` `## 补充` → 该批 QA 单轮复检 → 再呈关口 3，不占 3 轮上限。
+5. 选「调整」→ 定位到目标功能文件小回路：补充条目写入该功能的 `tp-{功能号}.json`，信息不全向用户追问一次 → 派所属批 `TP-修复`，轮次 `用户调整` → 修复方写 `repair-tp-B{批号}.md` `## 补充` → 该批 QA 单轮复检，范围只限本轮修改条目 → 再呈关口 3，不占 3 轮上限。
 
 #### 阶段 6 用例生成
 
@@ -139,11 +143,11 @@ prompt 只写以下内容，逐条给出：
 
 #### 阶段 7 用例质检与验收
 
-1. 按【批次规划与并发调度】逐批派发 TC 质检，各批 R1 写入本批 `output/reports/qa-tc-B{批号}.md`，按标准循环按批收敛；每轮修复回报后按其 `output/reports/repair-tc-B{批号}.md` `## R{轮}` 派该批复检。
+1. 按【批次规划与并发调度】逐批派发 TC 质检，各批 R1 写入本批 `output/reports/qa-tc-B{批号}.md`，按标准循环按批收敛；每轮修复回报后按被检轮次派该批复检，被检轮次为复检轮次减一。
 2. 全部批次收敛后调用 `show_artifact` 传 `output/tc/` 目录绝对路径、主题固定「测试用例清单」。
 3. 按 `state.md` 阶段 3 小节的自主生成模式结论：已开启则把关口 4 结论记为「自主模式跳过」，未开启则呈【关口 4】。
 4. 关口 4 答复或自主模式跳过后更新 `state.md` 阶段 7 小节：R1 问题计数、修复与 R2 结论、遗留一般项、关口 4 结论与会话状态；「通过」或「自主模式跳过」会话完成，「中止」停下。
-5. 选「调整」→ 定位到目标功能文件小回路：补充条目须写入该功能的 `tc-{功能号}.json`，信息不全向用户追问一次 → 派所属批 `TC-修复`，轮次 `用户调整` → 修复方写 `repair-tc-B{批号}.md` `## 补充` → 该批 QA 单轮复检 → 再呈关口 4，不占 3 轮上限。
+5. 选「调整」→ 定位到目标功能文件小回路：补充条目写入该功能的 `tc-{功能号}.json`，信息不全向用户追问一次 → 派所属批 `TC-修复`，轮次 `用户调整` → 修复方写 `repair-tc-B{批号}.md` `## 补充` → 该批 QA 单轮复检，范围只限本轮修改条目 → 再呈关口 4，不占 3 轮上限。
 
 ### 用户关口
 
@@ -161,7 +165,8 @@ prompt 只写以下内容，逐条给出：
 
 按批独立收敛。每批每轮：派该批 qa-expert 并接收问题回报 → 据回报与收敛判定决定修复范围 → 派修复并取其修复记录路径 → 派 QA 增量复检 → 该批收敛即冻结。
 
-- 轮次对应：R{n} 质检报告的问题由修复方写入修复记录 `## R{n}`，修复后复检为 R{n+1}；R3 仍未收敛即满 3 轮，呈三选一：接受现状 / 指令修复 / 中止。用户调整走小回路，不占 3 轮上限。
+- 轮次对应：R{n} 质检报告的问题由修复方写入修复记录 `## R{n}`，修复后复检为 R{n+1}；R3 仍未收敛即满 3 轮，呈三选一：接受现状 / 指令修复 / 中止。用户调整走阶段 5 与阶段 7 的小回路，不占 3 轮上限。
+- 增量口径：只有 R1 做全量质检；R2 及以后与用户调整均为增量质检，读上一轮质检报告与修复记录，只回读改动条目，不对产物做全量复检。修复只依据最新一轮质检报告。
 - 按 qa-expert 回报的收敛判定推进：收敛则进入下一阶段，未收敛则派修复并复检。
 - 一般项不阻塞推进，但须列出编号并由经理确认接受。
 - 无法在所属层修复的阻塞直接呈用户决策。

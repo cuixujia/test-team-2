@@ -47,7 +47,9 @@ TC_YESNO = {"是", "否"}
 # name 字段命名规则：tp 文件为 功能号-TP，tc 文件为 功能号-TC（与 workflow【清单结构】一致）
 TP_NAME = re.compile(r"^[^-]+-TP$")
 TC_NAME = re.compile(r"^[^-]+-TC$")
-CLAR_REQUIRED = ["编号", "来源", "问题", "影响面", "默认建议", "答复", "状态"]
+# 澄清台账公共列，新旧表头一致；编号列两种写法都接受（澄清编号/编号）
+CLAR_REQUIRED = ["问题", "影响面", "默认建议", "答复", "状态"]
+CLAR_ID_KEYS = ("澄清编号", "编号")
 OUT_NAME = re.compile(r"^citation-result.*\.json$")
 INDEX_ANCHOR_LINE = re.compile(r'^\s*[-*]\s*锚点\s*[:：]\s*(.+)$')
 # 功能文件命名约定 tp-{功能号}.json / tc-{功能号}.json，取末段横线分隔的功能号作 TP↔TC 配对键
@@ -256,8 +258,10 @@ def main():
         warnings.extend(w)
         if crows is not None:
             has_clar = True
+            if crows and not any(k in crows[0] for k in CLAR_ID_KEYS):
+                fatal(["clarifications 表头缺少必需列，需要：{}".format("或".join(CLAR_ID_KEYS))])
             for r in crows:
-                cid = (r.get("编号") or "").strip()
+                cid = (r.get("澄清编号") or r.get("编号") or "").strip()
                 if cid:
                     clar_set.add(cid)
 
