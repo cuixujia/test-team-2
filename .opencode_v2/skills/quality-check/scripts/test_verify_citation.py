@@ -142,7 +142,7 @@ class Env(unittest.TestCase):
                 tp_row("TP-002", "验证正常新增", "功能正确性", basis="澄清依据(C-01)", anchors=[A3]),
                 tp_row("TP-003", "验证字段约束", "字段校验", basis="补充条目", anchors=[A2]),
             ]
-        make_table(self.tp_path, "F01-TP", TP_HEADERS, rows)
+        make_table(self.tp_path, "F01-新增风险", TP_HEADERS, rows)
 
     def write_tc(self, rows=None):
         if rows is None:
@@ -154,7 +154,7 @@ class Env(unittest.TestCase):
                 tc_row("TC-005", "TP-003 验证字段约束", "验证超长拦截", "姓名=51字符", "1.填写 , 2.保存", "拦截超长"),
                 tc_row("TC-006", "TP-003 验证字段约束", "验证特殊字符拦截", "姓名=含空格", "1.填写 , 2.保存", "拦截非法"),
             ]
-        make_table(self.tc_path, "F01-TC", TC_HEADERS, rows)
+        make_table(self.tc_path, "F01-新增风险", TC_HEADERS, rows)
 
     def run_verify(self, *args):
         """子进程跑机验，返回 (退出码, payload)。"""
@@ -177,17 +177,17 @@ class TestJsonTableWithLines(unittest.TestCase):
 
     def test_normal_and_line_numbers(self):
         rows = [["TP-001", "a"], ["TP-002", "b"]]
-        make_table(self.path, "F01-TP", ["编号", "x"], rows)
+        make_table(self.path, "F01-新增风险", ["编号", "x"], rows)
         name, headers, got, marks, err = json_table_with_lines(self.path)
         self.assertIsNone(err)
-        self.assertEqual(name, "F01-TP")
+        self.assertEqual(name, "F01-新增风险")
         self.assertEqual(headers, ["编号", "x"])
         self.assertEqual(got, rows)
         self.assertEqual(marks, [5, 6])  # 数据行从第 5 行起各占一行
 
     def test_blank_line_does_not_shift_ids(self):
         rows = [["TP-001", "a"], ["TP-002", "b"]]
-        make_table(self.path, "F01-TP", ["编号", "x"], rows, extra_blank=True)
+        make_table(self.path, "F01-新增风险", ["编号", "x"], rows, extra_blank=True)
         _n, _h, _r, marks, err = json_table_with_lines(self.path)
         self.assertIsNone(err)
         self.assertEqual(marks, [5, 7])  # 空行跳过后行号仍指向真实数据行
@@ -198,11 +198,11 @@ class TestJsonTableWithLines(unittest.TestCase):
             "非法JSON": "{oops",
             "顶层为数组": "[]",
             "缺name": '{"headers": ["a"], "rows": [["x"]]}',
-            "headers非数组": '{"name": "F01-TP", "headers": "a", "rows": []}',
-            "headers含空串": '{"name": "F01-TP", "headers": [""], "rows": []}',
-            "缺rows": '{"name": "F01-TP", "headers": ["a"]}',
-            "行非数组": '{"name": "F01-TP", "headers": ["a"], "rows": ["x"]}',
-            "行长不匹配": '{"name": "F01-TP", "headers": ["a", "b"], "rows": [["x"]]}',
+            "headers非数组": '{"name": "F01-新增风险", "headers": "a", "rows": []}',
+            "headers含空串": '{"name": "F01-新增风险", "headers": [""], "rows": []}',
+            "缺rows": '{"name": "F01-新增风险", "headers": ["a"]}',
+            "行非数组": '{"name": "F01-新增风险", "headers": ["a"], "rows": ["x"]}',
+            "行长不匹配": '{"name": "F01-新增风险", "headers": ["a", "b"], "rows": [["x"]]}',
         }
         for label, text in cases.items():
             write_text(self.path, text)
@@ -225,11 +225,11 @@ class TestEndToEnd(Env):
         tp_rows = read_rows(self.tp_path)
         for row in tp_rows:
             row[-1] = A1 + " ;; " + A2
-        make_table(self.tp_path, "F01-TP", TP_HEADERS, tp_rows)
+        make_table(self.tp_path, "F01-新增风险", TP_HEADERS, tp_rows)
         tc_rows = read_rows(self.tc_path)
         for row in tc_rows:
             row[13] = A1 + " ;; " + A3
-        make_table(self.tc_path, "F01-TC", TC_HEADERS, tc_rows)
+        make_table(self.tc_path, "F01-新增风险", TC_HEADERS, tc_rows)
         code, payload = self.verify_tp_tc()
         self.assertEqual(code, 0)
         self.assertTrue(payload["ok"])
@@ -238,14 +238,14 @@ class TestEndToEnd(Env):
         # 备注摘抄含 =>、半角双引号、#，经 JSON 读写往返后仍按第一个 => 切分并逐字匹配
         rows = read_rows(self.tp_path)
         rows[0][-1] = [A4]
-        make_table(self.tp_path, "F01-TP", TP_HEADERS, rows)
+        make_table(self.tp_path, "F01-新增风险", TP_HEADERS, rows)
         code, payload = self.run_verify("--docs", self.docs, "--tp", self.tp_path, "--clar", self.clar)
         self.assertEqual(code, 0, payload["failures"])
 
     def test_remark_array_item_with_separator_fails(self):
         rows = read_rows(self.tp_path)
         rows[0][-1] = [A1 + " ;; " + A2]
-        make_table(self.tp_path, "F01-TP", TP_HEADERS, rows)
+        make_table(self.tp_path, "F01-新增风险", TP_HEADERS, rows)
         code, payload = self.verify_tp_tc()
         self.assertEqual(code, 1)
         failures = [f for f in payload["failures"] if f["field"] == "备注"]
@@ -254,7 +254,7 @@ class TestEndToEnd(Env):
     def test_remark_invalid_type_fails(self):
         rows = read_rows(self.tc_path)
         rows[0][13] = 123
-        make_table(self.tc_path, "F01-TC", TC_HEADERS, rows)
+        make_table(self.tc_path, "F01-新增风险", TC_HEADERS, rows)
         code, payload = self.verify_tp_tc()
         self.assertEqual(code, 1)
         failures = [f for f in payload["failures"] if f["field"] == "备注"]
@@ -263,10 +263,10 @@ class TestEndToEnd(Env):
     def test_focus_and_steps_not_machine_checked(self):
         tp_rows = read_rows(self.tp_path)
         tp_rows[0][6] = "新增成功后列表可见且状态正确"
-        make_table(self.tp_path, "F01-TP", TP_HEADERS, tp_rows)
+        make_table(self.tp_path, "F01-新增风险", TP_HEADERS, tp_rows)
         tc_rows = read_rows(self.tc_path)
         tc_rows[0][10] = "打开新增页后填写全部必填项并保存"
-        make_table(self.tc_path, "F01-TC", TC_HEADERS, tc_rows)
+        make_table(self.tc_path, "F01-新增风险", TC_HEADERS, tc_rows)
         code, payload = self.verify_tp_tc()
         self.assertEqual(code, 0)
         self.assertTrue(payload["ok"])
@@ -280,7 +280,7 @@ class TestEndToEnd(Env):
         base = read_rows(self.tc_path)
         dup = list(base[4])
         dup[0] = "TC-007"
-        make_table(self.tc_path, "F01-TC", TC_HEADERS, base + [dup])
+        make_table(self.tc_path, "F01-新增风险", TC_HEADERS, base + [dup])
         code, payload = self.verify_tp_tc()
         self.assertEqual(code, 1)
         dups = [f for f in payload["failures"] if f["field"] == "用例重复"]
@@ -289,7 +289,7 @@ class TestEndToEnd(Env):
         self.assertIn("TC-007", dups[0]["record"])
 
     def test_tp_without_tc_warns(self):
-        make_table(self.tc_path, "F01-TC", TC_HEADERS, self.tc_default_rows()[:2])
+        make_table(self.tc_path, "F01-新增风险", TC_HEADERS, self.tc_default_rows()[:2])
         code, payload = self.run_verify("--docs", self.docs, "--tp", self.tp_path, "--tc", self.tc_path, "--clar", self.clar)
         self.assertEqual(code, 0)
         warns = [w["record"] for w in payload["warnings"] if "无任何关联用例" in w["reason"]]
@@ -301,21 +301,21 @@ class TestEndToEnd(Env):
 
     def test_single_tc_breaks_conservation(self):
         rows = self.tc_default_rows()[:1]
-        make_table(self.tc_path, "F01-TC", TC_HEADERS, rows)
+        make_table(self.tc_path, "F01-新增风险", TC_HEADERS, rows)
         code, payload = self.verify_tp_tc()
         self.assertEqual(code, 1)
         self.assertTrue(any(f["field"] == "用例数量" for f in payload["failures"]))
 
-    def test_bad_name_fatal(self):
-        make_table(self.tp_path, "TP-F01", TP_HEADERS, read_rows(self.tp_path))
+    def test_blank_name_fatal(self):
+        make_table(self.tp_path, "", TP_HEADERS, read_rows(self.tp_path))
         code, payload = self.verify_tp_tc()
         self.assertEqual(code, 2)
-        self.assertTrue(any("name 命名非法" in m for m in payload["fatal_messages"]))
+        self.assertTrue(any("name" in m for m in payload["fatal_messages"]))
 
     def test_missing_headers_field_fatal(self):
         bad = [h for h in TP_HEADERS if h != "类型"]
         rows = [r[:5] + r[6:] for r in read_rows(self.tp_path)]
-        make_table(self.tp_path, "F01-TP", bad, rows)
+        make_table(self.tp_path, "F01-新增风险", bad, rows)
         code, payload = self.verify_tp_tc()
         self.assertEqual(code, 2)
         self.assertTrue(any("headers 缺少必需字段" in m for m in payload["fatal_messages"]))
@@ -324,7 +324,7 @@ class TestEndToEnd(Env):
         # 需求两列缺失即致命，列值不校验
         bad = [h for h in TC_HEADERS if h not in ("需求分组名称", "需求名称")]
         rows = [r[:14] + r[16:] for r in read_rows(self.tc_path)]
-        make_table(self.tc_path, "F01-TC", bad, rows)
+        make_table(self.tc_path, "F01-新增风险", bad, rows)
         code, payload = self.verify_tp_tc()
         self.assertEqual(code, 2)
         self.assertTrue(any("headers 缺少必需字段" in m for m in payload["fatal_messages"]))
@@ -334,7 +334,7 @@ class TestEndToEnd(Env):
         rows = read_rows(self.tc_path)
         rows[0][14], rows[0][15] = "", ""
         rows[1][14], rows[1][15] = "其他分组", "其他需求"
-        make_table(self.tc_path, "F01-TC", TC_HEADERS, rows)
+        make_table(self.tc_path, "F01-新增风险", TC_HEADERS, rows)
         code, payload = self.verify_tp_tc()
         self.assertEqual(code, 0)
         self.assertTrue(payload["ok"])
@@ -344,7 +344,7 @@ class TestEndToEnd(Env):
         rows = read_rows(self.tc_path)
         rows[0][16] = "可入库"   # 是否可入库 越枚举
         rows[1][17] = ""          # 是否删除 空值越枚举
-        make_table(self.tc_path, "F01-TC", TC_HEADERS, rows)
+        make_table(self.tc_path, "F01-新增风险", TC_HEADERS, rows)
         code, payload = self.verify_tp_tc()
         self.assertEqual(code, 1)
         fields = {f["field"] for f in payload["failures"]}
@@ -355,7 +355,7 @@ class TestEndToEnd(Env):
         rows = read_rows(self.tc_path)
         rows[0][16] = "否"   # 是否可入库 改否
         rows[1][17] = "是"   # 是否删除 改是
-        make_table(self.tc_path, "F01-TC", TC_HEADERS, rows)
+        make_table(self.tc_path, "F01-新增风险", TC_HEADERS, rows)
         code, payload = self.verify_tp_tc()
         self.assertEqual(code, 0)
         self.assertTrue(payload["ok"])
@@ -373,7 +373,7 @@ class TestEndToEnd(Env):
     def test_anchor_mismatch_fails(self):
         rows = read_rows(self.tp_path)
         rows[0][-1] = ['prd1.md:4 => 不存在的摘抄']
-        make_table(self.tp_path, "F01-TP", TP_HEADERS, rows)
+        make_table(self.tp_path, "F01-新增风险", TP_HEADERS, rows)
         code, payload = self.verify_tp_tc()
         self.assertEqual(code, 1)
         self.assertTrue(any(f["field"] == "备注" for f in payload["failures"]))
@@ -382,7 +382,7 @@ class TestEndToEnd(Env):
         rows = read_rows(self.tp_path)
         rows[0][7] = "澄清依据(C-99)"
         rows[1][7] = "方法论补充"
-        make_table(self.tp_path, "F01-TP", TP_HEADERS, rows)
+        make_table(self.tp_path, "F01-新增风险", TP_HEADERS, rows)
         code, payload = self.verify_tp_tc()
         self.assertEqual(code, 1)
         basis_fails = [f for f in payload["failures"] if f["field"] == "依据类型"]
@@ -395,7 +395,7 @@ class TestEndToEnd(Env):
         rows[0][1] = ""      # 系统置空
         rows[0][5] = "紧急"   # 优先级越枚举
         rows[0][6] = "正向"   # 用例类型旧值不再合法
-        make_table(self.tc_path, "F01-TC", TC_HEADERS, rows)
+        make_table(self.tc_path, "F01-新增风险", TC_HEADERS, rows)
         code, payload = self.verify_tp_tc()
         self.assertEqual(code, 1)
         fields = {f["field"] for f in payload["failures"]}
@@ -407,7 +407,7 @@ class TestEndToEnd(Env):
         rows[1][12] = "澄清依据(C-99)"   # 编号不存在
         rows[2][12] = "方法论补充"       # 旧值不再合法
         rows[3][12] = "补充条目"         # 合法
-        make_table(self.tc_path, "F01-TC", TC_HEADERS, rows)
+        make_table(self.tc_path, "F01-新增风险", TC_HEADERS, rows)
         code, payload = self.verify_tp_tc()
         self.assertEqual(code, 1)
         basis_fails = [f for f in payload["failures"] if f["field"] == "依据类型"]
@@ -419,7 +419,7 @@ class TestEndToEnd(Env):
         rows = read_rows(self.tc_path)
         rows[0][13] = ['prd1.md:4 => 不存在的摘抄']
         rows[1][13] = []
-        make_table(self.tc_path, "F01-TC", TC_HEADERS, rows)
+        make_table(self.tc_path, "F01-新增风险", TC_HEADERS, rows)
         code, payload = self.verify_tp_tc()
         self.assertEqual(code, 1)
         remarks = [f for f in payload["failures"] if f["field"] == "备注"]
@@ -520,7 +520,7 @@ class TestOfficeAnchors(Env):
         """把默认 TP 首行锚点换成待测锚点，跑 TP-only 机验。"""
         rows = read_rows(self.tp_path)
         rows[0][-1] = [anchor]
-        make_table(self.tp_path, "F01-TP", TP_HEADERS, rows)
+        make_table(self.tp_path, "F01-新增风险", TP_HEADERS, rows)
         return self.run_verify("--docs", self.docs, "--tp", self.tp_path, "--clar", self.clar)
 
     def test_docx_anchor_ok(self):

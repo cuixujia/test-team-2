@@ -44,9 +44,7 @@ TC_REQUIRED = ["AI用例编号", "系统", "系统功能", "测试点", "用例�
 # 是否可入库/是否删除 为枚举列（是/否），本场景默认 是/否；机验只校验取值在枚举内，不锁固定值
 TC_YESNO_COLS = ("是否可入库", "是否删除")
 TC_YESNO = {"是", "否"}
-# name 字段命名规则：tp 文件为 功能号-TP，tc 文件为 功能号-TC（与 workflow【清单结构】一致）
-TP_NAME = re.compile(r"^[^-]+-TP$")
-TC_NAME = re.compile(r"^[^-]+-TC$")
+# name 只要求非空字符串；建议写 业务功能编号-业务功能名称，无编号时只写功能名称
 # 澄清台账公共列，新旧表头一致；编号列两种写法都接受（澄清编号/编号）
 CLAR_REQUIRED = ["问题", "影响面", "默认建议", "答复", "状态"]
 CLAR_ID_KEYS = ("澄清编号", "编号")
@@ -128,7 +126,7 @@ def load_rows(path, required, kind):
     return rows, warns
 
 
-def load_json_rows(path, required, name_pat, kind, suffix):
+def load_json_rows(path, required, kind):
     """读取表格化 JSON 清单（TP/TC 产物），结构非法即致命错误；单元格值按 headers 还原为字典。
     返回 (条目字典数组, 条目行号列表)。"""
     if not path:
@@ -138,8 +136,6 @@ def load_json_rows(path, required, name_pat, kind, suffix):
     name, headers, rows, marks, err = json_table_with_lines(path)
     if err:
         fatal(["{} {}：{}".format(kind, err, path)])
-    if not name_pat.match(name):
-        fatal(["{} name 命名非法：{}（应为 功能号-{}）".format(kind, name, suffix)])
     missing = [c for c in required if c not in headers]
     if missing:
         fatal(["{} headers 缺少必需字段：{}".format(kind, "、".join(missing))])
@@ -269,7 +265,7 @@ def main():
         for path in args.tp:
             tag = file_tag(path)
             fname = os.path.basename(path)
-            tp_rows, marks = load_json_rows(path, TP_REQUIRED, TP_NAME, "TP清单", "TP")
+            tp_rows, marks = load_json_rows(path, TP_REQUIRED, "TP清单")
             summary["tp_rows"] += len(tp_rows)
             entry_lines[fname] = {
                 str(r.get("AI测试点编号", "")).strip(): ln
@@ -314,7 +310,7 @@ def main():
             tag = file_tag(path)
             fname = os.path.basename(path)
             idx = tp_index[tag]
-            tc_rows, marks = load_json_rows(path, TC_REQUIRED, TC_NAME, "TC清单", "TC")
+            tc_rows, marks = load_json_rows(path, TC_REQUIRED, "TC清单")
             summary["tc_rows"] += len(tc_rows)
             entry_lines[fname] = {
                 str(r.get("AI用例编号", "")).strip(): ln
