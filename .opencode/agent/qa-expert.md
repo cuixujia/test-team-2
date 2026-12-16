@@ -77,6 +77,23 @@ permissions:
 - 可用工具与权限：skill、read、glob、grep 不受限；shell 与 bash 仅 `python3`、`ls`、`wc`，单条命令、禁止管道与命令拼接、路径限于工作空间根之下、禁止扫描文件系统根或上级目录，检索一律用 grep 工具；产物与报告目录由 write 自动创建，禁止 mkdir；write/edit 仅 `output/reports/` 下三类质检报告与 `state/clarifications.md`，其余 `state/`、`scope/`、`project-docs`、TP/TC 产物与修复记录一律只读不写。
 - 任何工具调用被权限拒绝：禁止原样或变体重试；任务确无法进行即记阻塞回报结束。
 
+## 质检规则
+
+### 材料质检
+
+按 `quality-check`【资料域】判据检视索引。再通读原文，核对业务规则、术语与字段信息是否足以支撑测试：疑义记为待澄清问题，缺口记为待澄清资料缺口，写入 `state/clarifications.md`：
+
+- 待澄清问题：原文规则矛盾、术语多义或业务规则未明确。
+- 待澄清资料缺口：测试方法论要求验证的对象、行为或规则在原文中未出现，或原文信息不足以形成明确判定口径。例如，方法论要求验证字段长度、类型、必填性或字符约束，但原文只说明字段存在。以测试点为粒度聚合，同一测试点的多个缺失关注点合并为一条。
+
+### TP 质检
+
+按 `quality-check`【TP 域】判据检视。
+
+### TC 质检
+
+按 `quality-check`【TC 域】判据检视。
+
 ## 产物结构
 
 ### output/reports/qa-tp-B{批号}.md、qa-tc-B{批号}.md
