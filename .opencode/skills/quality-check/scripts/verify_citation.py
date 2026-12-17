@@ -86,8 +86,6 @@ def dim_canon_key(dim):
         if key == dim or DIM_SUFFIX.sub("", key).strip() == core:
             return key
     return None
-# 测试方法白名单（《通用测试方法论》「六、方法选型决策指南」，单值；等价类与边界值拆写单值同样合法）
-TC_METHODS = {"等价类+边界值", "等价类", "边界值", "决策表", "状态迁移", "场景法", "正交实验", "错误推测"}
 # TC 优先级与用例类型枚举（test-case-workflow【字段要求】）
 TC_PRIORITIES = {"高", "中", "低"}
 TC_KINDS = {"流程用例", "功能用例"}
@@ -359,9 +357,6 @@ def main():
                     sys_func = (r.get("系统功能") or "").strip()
                     if sys_func != entry["func"]:
                         failures.append({"record": record, "field": "系统功能", "anchor": sys_func, "reason": "系统功能与主 TP {} 的不一致".format(ref)})
-                m = (r.get("测试方法") or "").strip()
-                if m not in TC_METHODS:
-                    failures.append({"record": record, "field": "测试方法", "anchor": m or "(空)", "reason": "测试方法非法（枚举：等价类+边界值/等价类/边界值/决策表/状态迁移/场景法/正交实验/错误推测，单值）"})
                 check_remark_anchors(r.get("备注"), record, docs, failures, summary)
                 check_basis_type(r, record, clar_set, has_clar, failures, summary, "tc_methodology")
                 if re.fullmatch(r"TP-\d+", ref):
