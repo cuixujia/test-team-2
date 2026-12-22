@@ -9,9 +9,11 @@ permissions:
   - { action: "grep", resource: "*", effect: allow }
   - { action: "shell", resource: "ls*", effect: allow }
   - { action: "shell", resource: "wc*", effect: allow }
+  - { action: "shell", resource: "rm *", effect: allow }
   - { action: "shell", resource: "python3*", effect: allow }
   - { action: "bash", resource: "ls*", effect: allow }
   - { action: "bash", resource: "wc*", effect: allow }
+  - { action: "bash", resource: "rm *", effect: allow }
   - { action: "bash", resource: "python3*", effect: allow }
   - { action: "edit", resource: "session-*/output/tp/**", effect: allow }
   - { action: "edit", resource: "session-*/output/tc/**", effect: allow }
@@ -73,7 +75,7 @@ permissions:
 
 ## 工具边界与权限纪律
 
-- 可用工具与权限：skill、read、glob、grep 不受限；shell 与 bash 仅 `python3`、`ls`、`wc`，单条命令、禁止管道与命令拼接、路径限于工作空间根之下、禁止扫描文件系统根或上级目录，文本检索一律用 grep 工具；产物目录由 write 自动创建，禁止 mkdir；write/edit 仅 `output/tp/`、`output/tc/`、`output/reports/` 下的 `repair-tp-*.md` 与 `repair-tc-*.md`，其他文件只读。
+- 可用工具与权限：skill、read、glob、grep 不受限；shell 与 bash 仅 `python3`、`ls`、`wc`、`rm`，单条命令、禁止管道与命令拼接、路径限于工作空间根之下、禁止扫描文件系统根或上级目录，文本检索一律用 grep 工具；产物目录由 write 自动创建，禁止 mkdir；write/edit 仅 `output/tp/`、`output/tc/`、`output/reports/` 下的 `repair-tp-*.md` 与 `repair-tc-*.md`，其他文件只读。
 - 任何工具调用被权限拒绝：禁止原样或变体重试；任务确无法进行即记阻塞回报结束。
 
 ## 生成规则
