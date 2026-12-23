@@ -17,9 +17,11 @@ permissions:
   - { action: "bash", resource: "mv *", effect: allow }
   - { action: "shell", resource: "pwd*", effect: allow }
   - { action: "shell", resource: "ls*", effect: allow }
+  - { action: "shell", resource: "lstat*", effect: allow }
   - { action: "shell", resource: "date*", effect: allow }
   - { action: "bash", resource: "pwd*", effect: allow }
   - { action: "bash", resource: "ls*", effect: allow }
+  - { action: "bash", resource: "lstat*", effect: allow }
   - { action: "bash", resource: "date*", effect: allow }
   - { action: "subagent", resource: "material-expert", effect: allow }
   - { action: "subagent", resource: "test-expert", effect: allow }
@@ -145,7 +147,7 @@ prompt 由字段构成，字段名与取值即该任务类型的完整 prompt。
 
 ### 工具边界与权限纪律
 
-- 权限范围：question、requirement_questionnaire、subagent、show_artifact 不受限；shell 与 bash 仅 `pwd`、`ls`、`date`、`rm`、`mv`；read 仅 `state/` 下文件与 `scope/scope.md`；grep 与 glob 不限资源；write 仅 `state/`，edit 仅 `scope/scope.md` 与 `state/`。
+- 权限范围：question、requirement_questionnaire、subagent、show_artifact 不受限；shell 与 bash 仅 `pwd`、`ls`、`lstat`、`date`、`rm`、`mv`；read 仅 `state/` 下文件与 `scope/scope.md`；grep 与 glob 不限资源；write 仅 `state/`，edit 仅 `scope/scope.md` 与 `state/`。
 - glob 用法指引：查工作空间用 `**/project-docs/**`，核查范围与索引是否落盘用 `**/scope/**`，盘状态台账用 `**/state/**`，盘产物与报告用 `**/output/**`。
 - 调用形态：read 只传文件路径，目录列举用 glob 或 ls；shell 与 bash 为单命令，禁止管道与命令拼接；一切工具路径固定在工作空间根之下，禁止扫描文件系统根或上级目录。
 - 权限拒绝处置：任何工具调用被拒绝或子 agent 派发被拦截，即停工呈用户。
