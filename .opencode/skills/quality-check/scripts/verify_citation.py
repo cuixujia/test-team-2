@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""机验：校验锚点真实性、JSON 清单结构、值域、澄清引用与数量守恒。
+"""机验：校验锚点真实性、JSON 清单结构、值域、澄清引用与用例重复，并对用例数量给出提示。
 
 用法：
   python3 verify_citation.py --docs <原文根> [--docs <根2>] \
@@ -298,7 +298,7 @@ def main():
     if args.tc:
         # TC 关联校验依赖同功能标识的 TP 文件，缺对即用法错误
         if not args.tp:
-            fatal(["TC 机验须同时传入对应 TP 功能文件（--tp）以校验关联与数量守恒"])
+            fatal(["TC 机验须同时传入对应 TP 功能文件（--tp）以校验关联与用例数量"])
         missing = sorted({file_tag(p) for p in args.tc} - set(tp_index))
         if missing:
             fatal(["以下 TC 文件缺少同功能标识的 TP 文件，请一并传入 --tp：{}".format("、".join(missing))])
@@ -369,26 +369,15 @@ def main():
                         "reason": "测试点/测试数据/测试步骤/预期结果四要素全同——保留一条，其余改为该 TP 独立分支（同值改名、伪边界等硬凑仍属语义检）",
                     })
 
+    # 用例数量提示：M=0 提示补用例，0<M<2 提示复核覆盖，均不判 failures
     if args.tc:
         for tag in sorted(tp_index):
             for tid in sorted(tp_index[tag]):
-                if (tag, tid) not in covered:
-                    warnings.append({"record": tp_index[tag][tid]["record"], "reason": "该 TP 无任何关联用例（覆盖缺口，需人工确认）"})
-
-    # 数量守恒：逐 TP 直属 TC 数 M >= 2；M=0 由覆盖缺口 warning 承载，不判 failures
-    if args.tp and args.tc:
-        for tag in sorted(tp_index):
-            for tid in sorted(tp_index[tag]):
                 entry = tp_index[tag][tid]
-                if 0 < entry["tc_count"] < 2:
-                    failures.append(
-                        {
-                            "record": entry["record"],
-                            "field": "用例数量",
-                            "anchor": "M={}".format(entry["tc_count"]),
-                            "reason": "直属用例仅 {} 条，少于下限 2 条——按 test-case-workflow「展开数量守恒」补齐，禁空壳充数".format(entry["tc_count"]),
-                        }
-                    )
+                if (tag, tid) not in covered:
+                    warnings.append({"record": entry["record"], "reason": "该测试点无直属用例，请复核用例覆盖是否全面"})
+                elif 0 < entry["tc_count"] < 2:
+                    warnings.append({"record": entry["record"], "reason": "该测试点直属用例仅 {} 条，请复核用例覆盖是否全面".format(entry["tc_count"])})
 
     summary["failures"] = len(failures)
     summary["warnings"] = len(warnings)

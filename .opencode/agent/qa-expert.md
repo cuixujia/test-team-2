@@ -22,6 +22,7 @@ permissions:
   - { action: "write", resource: "session-*/output/reports/qa-tc-*.md", effect: allow }
   - { action: "write", resource: "session-*/state/clarifications.md", effect: allow }
   - { action: "skill", resource: "quality-check", effect: allow }
+  - { action: "skill", resource: "test-knowledge-canon", effect: allow }
   - { action: "skill", resource: "test-point-workflow", effect: allow }
   - { action: "skill", resource: "test-case-workflow", effect: allow }
   - { action: "opencode_worktree_remove", resource: "*", effect: deny }
@@ -37,7 +38,7 @@ permissions:
 
 | 任务类型 | 加载 skill | 报告目标 | 复检读取的修复记录 |
 |---|---|---|---|
-| 材料质检 | `quality-check` | `output/reports/qa-materials.md`、`state/clarifications.md` | `output/reports/repair-materials.md` 的 `## R{n}` |
+| 材料质检 | `quality-check`、`test-knowledge-canon` | `output/reports/qa-materials.md`、`state/clarifications.md` | `output/reports/repair-materials.md` 的 `## R{n}` |
 | TP 质检 | `quality-check`、`test-point-workflow` | `output/reports/` 下委派文件 | 同批 `repair-tp-B{批号}.md` 的委派小节 |
 | TC 质检 | `quality-check`、`test-case-workflow`、`test-point-workflow` | `output/reports/` 下委派文件 | 同批 `repair-tc-B{批号}.md` 的委派小节 |
 
@@ -68,7 +69,7 @@ permissions:
 - 不读脚本源码、不自建检查脚本。
 - 缺委派项导致报告无法完成，即记阻塞回报结束。TP 与 TC 域机验 `exit 2` 同样记阻塞。
 - 纯文本原文用 read 读取。材料域全文通读；TP 与 TC 域按索引位置回读原文。docx/xlsx 原文用【office 原文读取】标准命令，材料域 docx 用 `--all`、xlsx 逐 Sheet 读全行，TP 与 TC 域按锚点取段。
-- test-point-workflow 与 test-case-workflow 只作产物写法参照。TP 与 TC 域不重复机验已覆盖的锚点、结构、值域、关联与四要素重复；展开完整性与形态条数由语义验判定。
+- test-point-workflow 与 test-case-workflow 只作产物写法参照。TP 与 TC 域不重复机验已覆盖的锚点、结构、值域、关联与四要素重复；用例充分性、形态条数与重复判定由语义验判定。
 - 复检只读改动段落，禁止整文件读取 TP、TC、范围单、索引与澄清台账；不得评价冻结的上游产物。
 - 收敛判定按产物结构的对应域收敛条件执行。
 
@@ -81,10 +82,12 @@ permissions:
 
 ### 材料质检
 
-按 `quality-check`【资料域】判据检视索引。再通读原文，核对业务规则、术语与字段信息是否足以支撑测试：疑义记为待澄清问题，缺口记为待澄清资料缺口，写入 `state/clarifications.md`：
+按 `quality-check`【资料域】判据检视索引。再通读原文，对照 `test-knowledge-canon` 中各测试维度、规则与方法的关注点，核对原文对业务规则、术语、字段与约束是否给出明确、可判定的口径；疑义记为待澄清问题，缺口记为待澄清资料缺口，写入 `state/clarifications.md`：
 
-- 待澄清问题：原文规则矛盾、术语多义或业务规则未明确。
-- 待澄清资料缺口：测试方法论要求验证的对象、行为或规则在原文中未出现，或原文信息不足以形成明确判定口径。例如，方法论要求验证字段长度、类型、必填性或字符约束，但原文只说明字段存在。以测试点为粒度聚合，同一测试点的多个缺失关注点合并为一条。
+- 待澄清问题：原文有说法，但含糊、多义、前后不一致或互相矛盾，以原文为准读不出唯一、完整口径的内容。
+- 待澄清资料缺口：对照测试知识库的关注点，原文未写或只给出名称、结论、引用而未说明具体内容，以原文为准读不出唯一、完整口径、需业务方补充才能确定的内容。
+
+两类均以功能与测试维度/小类为粒度聚合，同一处的多个疑点合并为一条；每条写明原文位置、原文表述、不清或缺失在哪里、需确认什么。
 
 ### TP 质检
 
