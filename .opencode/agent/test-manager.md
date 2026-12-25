@@ -132,10 +132,10 @@ prompt 由字段构成，字段名与取值即该任务类型的完整 prompt。
 | test-expert | `TC-修复` | `scope/scope.md`、`scope/resources-index.md`、`state/clarifications.md`、`state/briefing.md`、本批 TP 与 TC 功能文件、本批质检报告、`project-docs/` | 本批 TC 功能文件、`output/reports/repair-tc-B{批号}.md` |
 | qa-expert | 材料质检 | `scope/resources-index.md`、`project-docs/` | `output/reports/qa-materials.md`、`state/clarifications.md` |
 | qa-expert | TP 质检 | `scope/scope.md`、`scope/resources-index.md`、`state/clarifications.md`、本批 TP 功能文件、`project-docs/` | `output/reports/qa-tp-B{批号}.md` |
-| qa-expert | TC 质检 | `scope/scope.md`、`scope/resources-index.md`、`state/clarifications.md`、本批 TP 与 TC 功能文件、`project-docs/` | `output/reports/qa-tc-B{批号}.md` |
-| qa-expert | 材料复检 | `output/reports/qa-materials.md`、`output/reports/repair-materials.md`、`project-docs/` | `output/reports/qa-materials.md` |
-| qa-expert | TP 复检 | `output/reports/qa-tp-B{批号}.md`、`output/reports/repair-tp-B{批号}.md`、`project-docs/` | `output/reports/qa-tp-B{批号}.md` |
-| qa-expert | TC 复检 | `output/reports/qa-tc-B{批号}.md`、`output/reports/repair-tc-B{批号}.md`、`project-docs/` | `output/reports/qa-tc-B{批号}.md` |
+| qa-expert | TC 质检 | `scope/scope.md`、`scope/resources-index.md`、`state/clarifications.md`、`state/briefing.md`、本批 TP 与 TC 功能文件、`project-docs/` | `output/reports/qa-tc-B{批号}.md` |
+| qa-expert | 材料复检 | `scope/resources-index.md`、`output/reports/qa-materials.md`、`output/reports/repair-materials.md`、`project-docs/` | `output/reports/qa-materials.md` |
+| qa-expert | TP 复检 | `scope/resources-index.md`、`output/reports/qa-tp-B{批号}.md`、`output/reports/repair-tp-B{批号}.md`、`project-docs/` | `output/reports/qa-tp-B{批号}.md` |
+| qa-expert | TC 复检 | `scope/resources-index.md`、`output/reports/qa-tc-B{批号}.md`、`output/reports/repair-tc-B{批号}.md`、`state/briefing.md`、`project-docs/` | `output/reports/qa-tc-B{批号}.md` |
 
 ### 执行约束
 

@@ -12,7 +12,7 @@
   --tc     TC 功能文件（output/tc/tc-{功能号}.json），可重复传本批多个功能；
            与 --tp 按文件名功能号配对做交叉校验，编号唯一性按文件内判定
   --clar   state/clarifications.md，校验 C 编号引用
-  --out    结果 JSON 落盘路径；省略则只打印到 stdout
+  --out    仅作命令标识；传入时文件名须匹配 citation-result*.json，结果只打印到 stdout，不落盘
 
 退出码：0 无失败 / 1 有失败 / 2 用法或致命错误。
 输出字段：ok、summary、failures、warnings、entry_lines（功能文件→编号→条目行号，
@@ -60,7 +60,7 @@ def file_tag(path):
     m = FUNC_TAG.search(base)
     return m.group(1) if m else os.path.splitext(base)[0]
 
-# 测试维度 → 《测试维度定义》「二、测试维度明细」合法小类集（单值；维度-小类组合合法性机验依据）
+# 测试维度 → 《测试维度定义》「2 测试维度明细」合法小类集（单值；维度-小类组合合法性机验依据）
 TP_DIMENSIONS = {
     "基础功能": {"功能正确性", "字段校验", "业务规则", "异常与错误处理"},
     "业务流程": {"主流程", "分支流程", "状态流转", "流程衔接与回退"},
@@ -129,7 +129,7 @@ def load_json_rows(path, required, kind):
         return None, []
     if not os.path.isfile(path):
         fatal(["{} 文件不存在：{}".format(kind, path)])
-    name, headers, rows, marks, err = json_table_with_lines(path)
+    _name, headers, rows, marks, err = json_table_with_lines(path)
     if err:
         fatal(["{} {}：{}".format(kind, err, path)])
     missing = [c for c in required if c not in headers]
@@ -214,7 +214,7 @@ def main():
     ap.add_argument("--tc", action="append", help="TC 功能文件路径（tc-F{编号}.json），可重复")
     ap.add_argument("--index", help="scope/resources-index.md 路径")
     ap.add_argument("--clar", help="state/clarifications.md 路径")
-    ap.add_argument("--out", help="结果 JSON 输出路径（文件名须为 citation-result*.json）")
+    ap.add_argument("--out", help="仅作命令标识；传入时文件名须匹配 citation-result*.json，结果只打印到 stdout，不落盘")
     args = ap.parse_args()
 
     if args.out and not OUT_NAME.match(os.path.basename(args.out)):
